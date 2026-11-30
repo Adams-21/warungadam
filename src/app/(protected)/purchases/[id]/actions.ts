@@ -3,6 +3,7 @@
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { paymentMethodSchema } from "@/components/shared/payment-method-helpers";
 import { ActionError } from "@/lib/action-error";
 import type { ActionState } from "@/lib/action-state";
 import { logActivity } from "@/lib/activity";
@@ -38,11 +39,7 @@ const supplierPaymentSchema = z.object({
   purchase_id: uuidSchema,
   payment_date: z.date(),
   amount: priceSchema.refine((value) => value > BigInt(0), "Nominal harus lebih dari 0"),
-  payment_method: z
-    .string()
-    .trim()
-    .min(1, "Metode pembayaran wajib diisi")
-    .max(100, "Metode pembayaran terlalu panjang"),
+  payment_method: paymentMethodSchema,
 });
 
 const voidSupplierPaymentSchema = z.object({

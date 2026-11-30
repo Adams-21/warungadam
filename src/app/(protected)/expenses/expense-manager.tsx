@@ -12,7 +12,6 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  primaryButtonClass,
   secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
@@ -50,21 +49,17 @@ function ModalFrame({
         type="button"
         aria-label="Tutup"
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-slate-900/40"
+        className="absolute inset-0 cursor-default bg-foreground/40"
       />
-      <aside className="relative z-10 h-full w-full max-w-md overflow-y-auto bg-white p-6 shadow-xl">
+      <aside className="relative z-10 h-full w-full max-w-md overflow-y-auto bg-card p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+            <h3 className="text-lg font-semibold text-foreground">{title}</h3>
             {description ? (
-              <p className="mt-1 text-sm text-slate-600">{description}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{description}</p>
             ) : null}
           </div>
-          <Button
-            type="button"
-            onClick={onClose}
-            className={secondaryButtonClass}
-          >
+          <Button type="button" variant="outline" size="sm" onClick={onClose}>
             Tutup
           </Button>
         </div>
@@ -121,7 +116,7 @@ export function ExpenseFormModal({
               required
               maxLength={500}
               defaultValue={expense?.description ?? ""}
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
               placeholder="Contoh: Pembayaran listrik toko"
             />
           </div>
@@ -134,7 +129,7 @@ export function ExpenseFormModal({
               name="expense_category_id"
               defaultValue={expense?.category_id ?? ""}
               id="expense_category_id"
-              className="mt-1 h-10 w-full bg-white"
+              className="mt-1 h-10 w-full bg-card"
               placeholder="Pilih kategori"
             >
               <option value="">Pilih kategori</option>
@@ -159,7 +154,7 @@ export function ExpenseFormModal({
                 step="1"
                 required
                 defaultValue={expense ? String(expense.amount) : ""}
-                className="mt-1 h-10 bg-white"
+                className="mt-1 h-10 bg-card"
                 placeholder="0"
               />
             </div>
@@ -173,7 +168,7 @@ export function ExpenseFormModal({
                 type="date"
                 required
                 defaultValue={expense?.expense_date ?? ""}
-                className="mt-1 h-10 bg-white"
+                className="mt-1 h-10 bg-card"
               />
             </div>
           </div>
@@ -188,7 +183,7 @@ export function ExpenseFormModal({
                 name="reason"
                 required
                 maxLength={500}
-                className="mt-1 h-10 bg-white"
+                className="mt-1 h-10 bg-card"
                 placeholder="Contoh: Salah input nominal"
               />
             </div>
@@ -196,13 +191,14 @@ export function ExpenseFormModal({
 
           <ActionMessage state={state} />
           <div className="flex items-center gap-3">
-            <SubmitButton pending={pending} className={primaryButtonClass}>
+            <SubmitButton pending={pending} variant="default">
               {isCorrection ? "Simpan Koreksi" : "Simpan Pengeluaran"}
             </SubmitButton>
             <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => setOpen(false)}
-              className={secondaryButtonClass}
             >
               Batal
             </Button>
@@ -224,7 +220,8 @@ export function VoidExpenseModal({ expense }: { expense: ExpenseView }) {
     <>
       <Button
         type="button"
-        className={secondaryButtonClass}
+        variant="destructive"
+        size="sm"
         onClick={() => setOpen(true)}
       >
         Hapus
@@ -238,7 +235,7 @@ export function VoidExpenseModal({ expense }: { expense: ExpenseView }) {
       >
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="id" value={expense.id} />
-          <p className="rounded-md bg-slate-50 p-3 text-sm text-slate-700">
+          <p className="rounded-xl bg-muted p-3 text-sm text-foreground">
             {expense.description} — {expense.category_name}
           </p>
           <div>
@@ -250,19 +247,20 @@ export function VoidExpenseModal({ expense }: { expense: ExpenseView }) {
               name="reason"
               required
               maxLength={500}
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
               placeholder="Contoh: Duplikat input"
             />
           </div>
           <ActionMessage state={state} />
           <div className="flex items-center gap-3">
-            <SubmitButton pending={pending} className={primaryButtonClass}>
+            <SubmitButton pending={pending} variant="destructive" size="sm">
               Batalkan Pengeluaran
             </SubmitButton>
             <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => setOpen(false)}
-              className={secondaryButtonClass}
             >
               Tutup
             </Button>
@@ -304,7 +302,7 @@ function RenameCategoryModal({
             required
             maxLength={100}
             defaultValue={category.name}
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
           />
         </div>
         <ActionMessage state={state} />
@@ -337,7 +335,7 @@ export function ExpenseCategoryManager({
             name="name"
             required
             maxLength={100}
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
             placeholder="Contoh: Internet & Pulsa"
           />
         </div>
@@ -347,25 +345,25 @@ export function ExpenseCategoryManager({
 
       <Table>
         <TableHeader>
-          <TableRow className="hover:bg-teal-50/40">
-            <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <TableRow className="hover:bg-muted/60">
+            <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Kategori
             </TableHead>
-            <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Status
             </TableHead>
-            <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Aksi
             </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody className="divide-y divide-slate-100">
+        <TableBody className="divide-y divide-border">
           {categories.map((category) => (
-            <TableRow key={category.id} className="hover:bg-teal-50/40">
-              <TableCell className="px-3 py-3 text-sm text-slate-800">
+            <TableRow key={category.id} className="hover:bg-muted/60">
+              <TableCell className="px-3 py-3 text-sm text-foreground">
                 {category.name}
               </TableCell>
-              <TableCell className="px-3 py-3 text-sm text-slate-800">
+              <TableCell className="px-3 py-3 text-sm text-foreground">
                 <CompactActionForm
                   action={toggleExpenseCategoryActiveAction}
                   submitLabel={category.is_active ? "Aktif" : "Nonaktif"}
@@ -373,10 +371,11 @@ export function ExpenseCategoryManager({
                   <input type="hidden" name="id" value={category.id} />
                 </CompactActionForm>
               </TableCell>
-              <TableCell className="px-3 py-3 text-sm text-slate-800">
+              <TableCell className="px-3 py-3 text-sm text-foreground">
                 <Button
                   type="button"
-                  className={secondaryButtonClass}
+                  variant="outline"
+                  size="sm"
                   onClick={() => setRenaming(category)}
                 >
                   Ubah

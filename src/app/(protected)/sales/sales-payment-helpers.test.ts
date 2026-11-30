@@ -18,18 +18,28 @@ describe("Status dan Metode Pembayaran Penjualan", () => {
     expect(resolveSalePaymentStatus("tidak dikenal")).toBe("Belum_dibayar");
   });
 
-  it("hanya menerima metode pembayaran yang tersedia", () => {
+  it("hanya menerima metode pembayaran spesifik yang valid", () => {
     expect(isSalePaymentMethod("Tunai")).toBe(true);
     expect(isSalePaymentMethod("QRIS")).toBe(true);
-    expect(isSalePaymentMethod("Transfer Bank (BCA / BRI / Mandiri)")).toBe(true);
+    expect(isSalePaymentMethod("Transfer Bank - BCA")).toBe(true);
+    expect(isSalePaymentMethod("E-Wallet - GoPay")).toBe(true);
+    expect(isSalePaymentMethod("Transfer Bank (BCA / BRI / Mandiri)")).toBe(
+      false,
+    );
     expect(isSalePaymentMethod("Transfer")).toBe(false);
     expect(isSalePaymentMethod(null)).toBe(false);
   });
 
-  it("menampilkan label metode dan alasan riwayat dengan rapi", () => {
+  it("menampilkan label metode lama dan alasan riwayat dengan rapi", () => {
     expect(salePaymentMethodLabel("QRIS")).toBe("QRIS");
+    expect(salePaymentMethodLabel("E-Wallet - GoPay")).toBe("E-Wallet - GoPay");
+    expect(salePaymentMethodLabel("Saldo Marketplace")).toBe(
+      "Saldo Marketplace",
+    );
     expect(salePaymentMethodLabel(null)).toBe("-");
-    expect(salePaymentHistoryReason("QRIS")).toBe("Metode pembayaran: QRIS");
+    expect(salePaymentHistoryReason("Transfer Bank - BCA")).toBe(
+      "Metode pembayaran: Transfer Bank - BCA",
+    );
     expect(saleVoidPaymentHistoryReason("salah input")).toBe(
       "Pembatalan transaksi: salah input",
     );

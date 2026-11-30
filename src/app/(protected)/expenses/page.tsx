@@ -250,18 +250,18 @@ export default async function ExpensesPage({
   );
 
   const summaryCards = [
-    { label: "Pendapatan Penjualan", value: summary.totalRevenue, tone: "text-slate-900" },
-    { label: "Total HPP", value: summary.totalCogs, tone: "text-slate-900" },
-    { label: "Laba Kotor", value: summary.grossProfit, tone: "text-slate-900" },
+    { label: "Pendapatan Penjualan", value: summary.totalRevenue, tone: "text-foreground" },
+    { label: "Total HPP", value: summary.totalCogs, tone: "text-foreground" },
+    { label: "Laba Kotor", value: summary.grossProfit, tone: "text-foreground" },
     {
       label: "Total Biaya Operasional",
       value: summary.totalOperatingExpenses,
-      tone: "text-slate-900",
+      tone: "text-foreground",
     },
     {
       label: "Laba Bersih",
       value: summary.netProfit,
-      tone: summary.netProfit < 0 ? "text-rose-600" : "text-green-700",
+      tone: summary.netProfit < 0 ? "text-foreground" : "text-foreground",
     },
   ];
 
@@ -284,9 +284,9 @@ export default async function ExpensesPage({
         {summaryCards.map((card) => (
           <Card
             key={card.label}
-            className="border-slate-200/80 bg-white p-5 shadow-sm"
+            className="border-border bg-card p-5 shadow-xs"
           >
-            <p className="text-sm text-slate-600">{card.label}</p>
+            <p className="text-sm text-muted-foreground">{card.label}</p>
             <p className={`mt-2 text-lg font-semibold tabular-nums ${card.tone}`}>
               {formatRupiah(card.value)}
             </p>
@@ -294,18 +294,18 @@ export default async function ExpensesPage({
         ))}
       </div>
 
-      <p className="mt-2 text-sm text-slate-600">
+      <p className="mt-2 text-sm text-muted-foreground">
         Periode {filters.date_from} s/d {filters.date_to} · HPP produk{" "}
         {formatRupiah(summary.productCogs)} · HPP kemasan{" "}
         {formatRupiah(summary.packagingCogs)}
       </p>
-      <p className="mt-1 text-sm text-slate-600">
+      <p className="mt-1 text-sm text-muted-foreground">
         Admin {formatRupiah(Number(profit.adminFee))} · Refund dibayar{" "}
         {formatRupiah(Number(profit.refunds))} · Penghapusan stok{" "}
         {formatRupiah(Number(profit.writeOffLoss))}
       </p>
       {dateFilter.error ? (
-        <p className="mt-1 text-sm text-rose-600">{dateFilter.error}</p>
+        <p className="mt-1 text-sm text-foreground">{dateFilter.error}</p>
       ) : null}
 
       <div className="mt-6">
@@ -331,12 +331,12 @@ export default async function ExpensesPage({
                 name="q"
                 defaultValue={filters.q}
                 placeholder="Cari deskripsi..."
-                className="mt-1 h-10 bg-white"
+                className="mt-1 h-10 bg-card"
               />
               <SelectField
                 name="category_id"
                 defaultValue={filters.category_id}
-                className="mt-1 h-10 w-full bg-white"
+                className="mt-1 h-10 w-full bg-card"
               >
                 <option value="">Semua kategori</option>
                 {categories.map((category) => (
@@ -350,7 +350,7 @@ export default async function ExpensesPage({
                 to={filters.date_to}
               />
               <div className="flex items-center gap-3">
-                <Label className="flex items-center gap-2 text-sm text-slate-700">
+                <Label className="flex items-center gap-2 text-sm text-foreground">
                   <Input
                     type="checkbox"
                     name="include_void"
@@ -359,7 +359,7 @@ export default async function ExpensesPage({
                   />
                   Tampilkan void
                 </Label>
-                <Button type="submit" className={primaryButtonClass}>
+                <Button type="submit" variant="outline" size="sm">
                   Filter
                 </Button>
               </div>
@@ -368,40 +368,40 @@ export default async function ExpensesPage({
 
           <Table>
               <TableHeader>
-                <TableRow className="hover:bg-teal-50/40">
-                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Tanggal</TableHead>
-                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Kategori</TableHead>
-                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Deskripsi</TableHead>
-                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Nominal</TableHead>
-                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status</TableHead>
-                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Aksi</TableHead>
+                <TableRow className="hover:bg-muted/60">
+                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Tanggal</TableHead>
+                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Kategori</TableHead>
+                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Deskripsi</TableHead>
+                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Nominal</TableHead>
+                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</TableHead>
+                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Aksi</TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody className="divide-y divide-slate-100">
+              <TableBody className="divide-y divide-border">
                 {expenseViews.map((expense) => (
-                  <TableRow key={expense.id} className="hover:bg-teal-50/40">
-                    <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{expense.expense_date}</TableCell>
-                    <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{expense.category_name}</TableCell>
-                    <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableRow key={expense.id} className="hover:bg-muted/60">
+                    <TableCell className="px-3 py-3 align-top text-sm text-foreground">{expense.expense_date}</TableCell>
+                    <TableCell className="px-3 py-3 align-top text-sm text-foreground">{expense.category_name}</TableCell>
+                    <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                       <p className="font-medium">{expense.description}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-muted-foreground">
                         {expense.created_by}
                       </p>
                       {expense.is_void ? (
-                        <p className="text-xs text-rose-600">
+                        <p className="text-xs text-foreground">
                           {expense.void_reason} · {expense.voided_by ?? "-"}
                         </p>
                       ) : null}
                     </TableCell>
-                    <TableCell className="px-3 py-3 align-top text-sm font-medium text-slate-800">
+                    <TableCell className="px-3 py-3 align-top text-sm font-medium text-foreground">
                       {formatRupiah(expense.amount)}
                     </TableCell>
-                    <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                    <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                       <StatusBadge
                         status={expense.is_void ? "Void" : "Aktif"}
                       />
                     </TableCell>
-                    <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                    <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                       {expense.can_manage ? (
                         <div className="flex gap-2">
                           <ExpenseFormModal
@@ -411,14 +411,14 @@ export default async function ExpensesPage({
                           <VoidExpenseModal expense={expense} />
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-400">-</span>
+                        <span className="text-xs text-muted-foreground">-</span>
                       )}
                     </TableCell>
                   </TableRow>
                 ))}
                 {expenseViews.length === 0 ? (
-                  <TableRow className="hover:bg-teal-50/40">
-                    <TableCell className="px-3 py-3 align-top text-sm text-slate-800" colSpan={6}>
+                  <TableRow className="hover:bg-muted/60">
+                    <TableCell className="px-3 py-3 align-top text-sm text-foreground" colSpan={6}>
                       <EmptyState
                         compact
                         title="Tidak ada pengeluaran"
@@ -439,14 +439,14 @@ export default async function ExpensesPage({
         >
           <Table>
               <TableHeader>
-                <TableRow className="hover:bg-teal-50/40">
-                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Kategori</TableHead>
-                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Jumlah Catatan</TableHead>
-                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Total</TableHead>
-                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Persentase</TableHead>
+                <TableRow className="hover:bg-muted/60">
+                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Kategori</TableHead>
+                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Jumlah Catatan</TableHead>
+                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Total</TableHead>
+                  <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Persentase</TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody className="divide-y divide-slate-100">
+              <TableBody className="divide-y divide-border">
                 {breakdown.map((item) => {
                   const percentage =
                     periodAggregation.total === BigInt(0)
@@ -456,21 +456,21 @@ export default async function ExpensesPage({
                             periodAggregation.total,
                         ) / 100;
                   return (
-                    <TableRow key={item.category_id} className="hover:bg-teal-50/40">
-                      <TableCell className="px-3 py-3 align-top text-sm font-medium text-slate-800">
+                    <TableRow key={item.category_id} className="hover:bg-muted/60">
+                      <TableCell className="px-3 py-3 align-top text-sm font-medium text-foreground">
                         {item.category_name}
                       </TableCell>
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{item.count}</TableCell>
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{formatRupiah(item.total)}</TableCell>
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">{item.count}</TableCell>
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">{formatRupiah(item.total)}</TableCell>
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                         {formatNumber(percentage, 2)}%
                       </TableCell>
                     </TableRow>
                   );
                 })}
                 {breakdown.length === 0 ? (
-                  <TableRow className="hover:bg-teal-50/40">
-                    <TableCell className="px-3 py-3 align-top text-sm text-slate-800" colSpan={4}>
+                  <TableRow className="hover:bg-muted/60">
+                    <TableCell className="px-3 py-3 align-top text-sm text-foreground" colSpan={4}>
                       <EmptyState
                         compact
                         title="Belum ada pengeluaran aktif"

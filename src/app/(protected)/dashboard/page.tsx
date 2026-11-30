@@ -1,22 +1,29 @@
+import { TrendBadge } from "@/components/dashboard/trend-badge";
 import {
+  Button,
   EmptyState,
   PageHeading,
   Panel,
   StatCard,
   StatusBadge,
-  primaryButtonClass,
-  secondaryButtonClass,
 } from "@/components/ui";
 import { formatNumber, formatRupiah } from "@/lib/format";
 import { requireAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { DashboardChart } from "./dashboard-chart";
 import { DashboardFilter } from "./dashboard-filter";
 import {
   aggregateDashboard,
   calculateDashboardSaleCogs,
 } from "./dashboard-rules";
+import {
+  calculateKpiTrend,
+  previousPeriod,
+  startOfNextDay,
+  type KpiTrend,
+} from "./dashboard-trend";
 
 export const instant = false;
 
@@ -47,6 +54,76 @@ function toInputDate(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+const saleSelect = {
+  id: true,
+  transaction_number: true,
+  transaction_date: true,
+  order_status: true,
+  payment_status: true,
+  settlement_status: true,
+  total_amount: true,
+  admin_fee_estimate_amount: true,
+  admin_fee_actual_amount: true,
+  items: {
+    select: {
+      total_hpp_fifo: true,
+      customer_return_items: { select: { restored_hpp_amount: true } },
+    },
+  },
+  packaging_usages: {
+    select: { calculated_hpp: true, adjusted_hpp: true },
+  },
+};
+
+const refundSelect = { refund_paid_date: true, refund_amount: true };
+const expenseSelect = { expense_date: true, amount: true, is_void: true };
+const writeOffSelect = { created_at: true, loss_value: true };
+
+type DashboardSaleRow = {
+  id: string;
+  transaction_number: string;
+  transaction_date: Date;
+  order_status: string;
+  payment_status: string;
+  settlement_status: string;
+  total_amount: bigint;
+  admin_fee_estimate_amount: bigint;
+  admin_fee_actual_amount: bigint | null;
+  items: Array<{
+    total_hpp_fifo: bigint;
+    customer_return_items: Array<{ restored_hpp_amount: bigint }>;
+  }>;
+  packaging_usages: Array<{
+    calculated_hpp: bigint;
+    adjusted_hpp: bigint | null;
+  }>;
+};
+
+function toDashboardSaleRecord(sale: DashboardSaleRow) {
+  const cogs = calculateDashboardSaleCogs(sale);
+  return {
+    id: sale.id,
+    transaction_number: sale.transaction_number,
+    transaction_date: sale.transaction_date,
+    order_status: sale.order_status,
+    payment_status: sale.payment_status,
+    settlement_status: sale.settlement_status,
+    total_amount: sale.total_amount,
+    product_cogs: cogs.product_cogs,
+    packaging_cogs: cogs.packaging_cogs,
+    admin_fee_estimate_amount: sale.admin_fee_estimate_amount,
+    admin_fee_actual_amount: sale.admin_fee_actual_amount,
+  };
+}
+
+type KpiCard = {
+  label: string;
+  value: string;
+  note: string;
+  tone: "default" | "info" | "success" | "warning" | "danger" | "neutral";
+  trend?: KpiTrend;
+};
+
 export default async function DashboardPage({
   searchParams,
 }: {
@@ -67,8 +144,13 @@ export default async function DashboardPage({
   const fromValue = toInputDate(from);
   const toValue = toInputDate(to);
   const dateRange = { gte: fromStart, lt: toNextDay };
+  const comparisonPeriod = previousPeriod(fromStart, to);
+  const comparisonDateRange = {
+    gte: comparisonPeriod.from,
+    lt: startOfNextDay(comparisonPeriod.to),
+  };
 
-  const [settings, sales, refunds, expenses, writeOffs, productBatches, packagingMaterials, lowStockProducts, lowStockPackaging, bills] =
+  const [settings, sales, refunds, expenses, writeOffs, productBatches, packagingMaterials, lowStockProducts, lowStockPackaging, bills, previousSales, previousRefunds, previousExpenses, previousWriteOffs] =
     await Promise.all([
       prisma.businessSettings.findFirst({
         orderBy: { updated_at: "desc" },
@@ -80,43 +162,22 @@ export default async function DashboardPage({
           order_status: { not: "Dibatalkan" },
         },
         orderBy: { transaction_date: "desc" },
-        select: {
-          id: true,
-          transaction_number: true,
-          transaction_date: true,
-          order_status: true,
-          payment_status: true,
-          settlement_status: true,
-          total_amount: true,
-          admin_fee_estimate_amount: true,
-          admin_fee_actual_amount: true,
-          items: {
-            select: {
-              total_hpp_fifo: true,
-              customer_return_items: {
-                select: { restored_hpp_amount: true },
-              },
-            },
-          },
-          packaging_usages: {
-            select: { calculated_hpp: true, adjusted_hpp: true },
-          },
-        },
+        select: saleSelect,
       }),
       prisma.customerReturns.findMany({
         where: {
           refund_paid_date: dateRange,
           fund_status: "Dana_dikembalikan",
         },
-        select: { refund_paid_date: true, refund_amount: true },
+        select: refundSelect,
       }),
       prisma.expenses.findMany({
         where: { expense_date: dateRange, is_void: false },
-        select: { expense_date: true, amount: true, is_void: true },
+        select: expenseSelect,
       }),
       prisma.stockWriteOffs.findMany({
         where: { created_at: dateRange },
-        select: { created_at: true, loss_value: true },
+        select: writeOffSelect,
       }),
       prisma.stockBatches.findMany({
         select: { remaining_qty: true, unit_cost: true },
@@ -160,26 +221,33 @@ export default async function DashboardPage({
           supplier: { select: { name: true } },
         },
       }),
+      prisma.sales.findMany({
+        where: {
+          transaction_date: comparisonDateRange,
+          order_status: { not: "Dibatalkan" },
+        },
+        select: saleSelect,
+      }),
+      prisma.customerReturns.findMany({
+        where: {
+          refund_paid_date: comparisonDateRange,
+          fund_status: "Dana_dikembalikan",
+        },
+        select: refundSelect,
+      }),
+      prisma.expenses.findMany({
+        where: { expense_date: comparisonDateRange, is_void: false },
+        select: expenseSelect,
+      }),
+      prisma.stockWriteOffs.findMany({
+        where: { created_at: comparisonDateRange },
+        select: writeOffSelect,
+      }),
     ]);
 
   const dashboard = aggregateDashboard({
     period: { from: fromStart, to, asOf: today },
-    sales: sales.map((sale) => {
-      const cogs = calculateDashboardSaleCogs(sale);
-      return {
-        id: sale.id,
-        transaction_number: sale.transaction_number,
-        transaction_date: sale.transaction_date,
-        order_status: sale.order_status,
-        payment_status: sale.payment_status,
-        settlement_status: sale.settlement_status,
-        total_amount: sale.total_amount,
-        product_cogs: cogs.product_cogs,
-        packaging_cogs: cogs.packaging_cogs,
-        admin_fee_estimate_amount: sale.admin_fee_estimate_amount,
-        admin_fee_actual_amount: sale.admin_fee_actual_amount,
-      };
-    }),
+    sales: sales.map(toDashboardSaleRecord),
     refunds,
     expenses,
     write_offs: writeOffs,
@@ -207,39 +275,60 @@ export default async function DashboardPage({
     })),
   });
 
+  const previousDashboard = aggregateDashboard({
+    period: {
+      from: comparisonPeriod.from,
+      to: comparisonPeriod.to,
+      asOf: today,
+    },
+    sales: previousSales.map(toDashboardSaleRecord),
+    refunds: previousRefunds,
+    expenses: previousExpenses,
+    write_offs: previousWriteOffs,
+  });
+
   const kpis = dashboard.kpis;
-  const kpiCards = [
+  const previousKpis = previousDashboard.kpis;
+  const kpiCards: KpiCard[] = [
     {
       label: "Total Penjualan",
       value: formatRupiah(Number(kpis.total_sales)),
       note: `${formatNumber(kpis.transaction_count)} transaksi aktif`,
-      tone: "default" as const,
+      tone: "default",
+      trend: calculateKpiTrend(kpis.total_sales, previousKpis.total_sales),
     },
     {
       label: "Pemasukan Bersih",
       value: formatRupiah(Number(kpis.net_revenue)),
       note: `Admin ${formatRupiah(Number(kpis.admin_fee))}`,
-      tone: "info" as const,
+      tone: "info",
+      trend: calculateKpiTrend(kpis.net_revenue, previousKpis.net_revenue),
     },
     {
       label: "Total HPP",
       value: formatRupiah(Number(kpis.total_cogs)),
       note: `Produk ${formatRupiah(Number(kpis.product_cogs))} · Kemasan ${formatRupiah(Number(kpis.packaging_cogs))}`,
-      tone: "default" as const,
+      tone: "default",
+      trend: calculateKpiTrend(kpis.total_cogs, previousKpis.total_cogs),
     },
     {
       label: "Laba Kotor",
       value: formatRupiah(Number(kpis.gross_profit)),
       note: "Pemasukan bersih dikurangi HPP",
-      tone: (kpis.gross_profit >= BigInt(0) ? "success" : "danger") as
-        | "success"
-        | "danger",
+      tone: kpis.gross_profit >= BigInt(0) ? "success" : "danger",
+      trend: calculateKpiTrend(kpis.gross_profit, previousKpis.gross_profit, {
+        negativeIsDown: true,
+      }),
     },
     {
       label: "Biaya Operasional",
       value: formatRupiah(Number(kpis.operating_expenses)),
       note: "Pengeluaran aktif di luar HPP",
-      tone: "warning" as const,
+      tone: "warning",
+      trend: calculateKpiTrend(
+        kpis.operating_expenses,
+        previousKpis.operating_expenses,
+      ),
     },
     {
       label: "Laba Bersih",
@@ -248,9 +337,10 @@ export default async function DashboardPage({
         kpis.write_off_loss > BigInt(0)
           ? `Termasuk penghapusan ${formatRupiah(Number(kpis.write_off_loss))}`
           : "Setelah biaya operasional",
-      tone: (kpis.net_profit >= BigInt(0) ? "success" : "danger") as
-        | "success"
-        | "danger",
+      tone: kpis.net_profit >= BigInt(0) ? "success" : "danger",
+      trend: calculateKpiTrend(kpis.net_profit, previousKpis.net_profit, {
+        negativeIsDown: true,
+      }),
     },
     {
       label: "Total Nilai Aset Persediaan",
@@ -276,15 +366,15 @@ export default async function DashboardPage({
         description="Pantau penjualan, HPP, laba, aset persediaan, stok menipis, dan tagihan supplier pada periode terpilih."
         actions={
           <>
-            <Link href="/sales/new" className={primaryButtonClass}>
+            <Button render={<Link href="/sales/new" />} variant="default">
               + Penjualan Baru
-            </Link>
-            <Link href="/purchases/new" className={secondaryButtonClass}>
+            </Button>
+            <Button render={<Link href="/purchases/new" />} variant="outline">
               + Pembelian PO
-            </Link>
-            <Link href="/expenses" className={secondaryButtonClass}>
+            </Button>
+            <Button render={<Link href="/expenses" />} variant="outline">
               + Biaya Operasional
-            </Link>
+            </Button>
           </>
         }
       />
@@ -300,7 +390,7 @@ export default async function DashboardPage({
         />
       </Panel>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         {kpiCards.map((card) => (
           <StatCard
             key={card.label}
@@ -308,6 +398,7 @@ export default async function DashboardPage({
             value={card.value}
             note={card.note}
             tone={card.tone}
+            trend={card.trend ? <TrendBadge trend={card.trend} /> : undefined}
           />
         ))}
       </div>
@@ -321,18 +412,18 @@ export default async function DashboardPage({
         </Panel>
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
         <Panel
           title="Peringatan Stok Menipis"
           description="Produk dan kemasan dengan stok di bawah atau sama dengan batas minimum."
         >
           <div className="mb-4 flex justify-end">
-            <Link href="/purchases/new" className={secondaryButtonClass}>
+            <Button render={<Link href="/purchases/new" />} variant="outline">
               Buat PO
-            </Link>
+            </Button>
           </div>
 
-          <h3 className="text-sm font-semibold text-slate-800">Produk</h3>
+          <h3 className="text-sm font-semibold text-foreground">Produk</h3>
           {dashboard.low_stock_products.length === 0 ? (
             <div className="mt-2">
               <EmptyState
@@ -346,26 +437,28 @@ export default async function DashboardPage({
               {dashboard.low_stock_products.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-foreground/40 bg-card px-3 py-2"
                 >
-                  <div>
-                    <p className="text-sm font-medium text-slate-900">{item.label}</p>
-                    <p className="text-xs text-amber-700">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-medium text-foreground">{item.label}</p>
+                    <p className="text-xs text-foreground">
                       Stok {formatNumber(item.stock_qty)} · Min. {formatNumber(item.min_stock)}
                     </p>
                   </div>
-                  <Link
-                    href="/purchases/new"
-                    className="shrink-0 text-xs font-medium text-slate-900 underline"
+                  <Button
+                    render={<Link href="/purchases/new" />}
+                    variant="outline"
+                    size="xs"
+                    className="shrink-0"
                   >
                     Pesan
-                  </Link>
+                  </Button>
                 </li>
               ))}
             </ul>
           )}
 
-          <h3 className="mt-5 text-sm font-semibold text-slate-800">Kemasan</h3>
+          <h3 className="mt-5 text-sm font-semibold text-foreground">Kemasan</h3>
           {dashboard.low_stock_packaging.length === 0 ? (
             <div className="mt-2">
               <EmptyState
@@ -379,20 +472,22 @@ export default async function DashboardPage({
               {dashboard.low_stock_packaging.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-foreground/40 bg-card px-3 py-2"
                 >
-                  <div>
-                    <p className="text-sm font-medium text-slate-900">{item.label}</p>
-                    <p className="text-xs text-amber-700">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-medium text-foreground">{item.label}</p>
+                    <p className="text-xs text-foreground">
                       Stok {formatNumber(item.stock_qty)} · Min. {formatNumber(item.min_stock)}
                     </p>
                   </div>
-                  <Link
-                    href="/purchases/new"
-                    className="shrink-0 text-xs font-medium text-slate-900 underline"
+                  <Button
+                    render={<Link href="/purchases/new" />}
+                    variant="outline"
+                    size="xs"
+                    className="shrink-0"
                   >
                     Pesan
-                  </Link>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -414,14 +509,14 @@ export default async function DashboardPage({
               {dashboard.unpaid_bills.map((bill) => (
                 <li
                   key={bill.id}
-                  className="rounded-md border border-slate-200 p-3"
+                  className="rounded-xl border border-border p-3"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-medium text-slate-900">
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-medium text-foreground">
                         {bill.purchase_number}
                       </p>
-                      <p className="text-xs text-slate-500">{bill.supplier_name}</p>
+                      <p className="break-words text-xs text-muted-foreground">{bill.supplier_name}</p>
                     </div>
                     <StatusBadge
                       status={bill.is_overdue ? "Jatuh tempo" : "Belum lunas"}
@@ -429,17 +524,19 @@ export default async function DashboardPage({
                     />
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-3">
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-foreground">
                       {formatRupiah(Number(bill.remaining_amount))}
                     </p>
-                    <Link
-                      href={`/purchases/${bill.id}`}
-                      className="text-xs font-medium text-slate-900 underline"
+                    <Button
+                      render={<Link href={`/purchases/${bill.id}`} />}
+                      variant="outline"
+                      size="xs"
                     >
+                      <ChevronRight className="h-4 w-4" />
                       Lihat PO
-                    </Link>
+                    </Button>
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     Jatuh tempo {bill.due_date ?? "tidak ditentukan"}
                   </p>
                 </li>
@@ -458,37 +555,42 @@ export default async function DashboardPage({
               title="Belum ada transaksi"
               description="Catat penjualan baru untuk mengisi panel ini."
               action={
-                <Link href="/sales/new" className={secondaryButtonClass}>
-                  + Penjualan Baru
-                </Link>
+                  <Button
+                    render={<Link href="/sales/new" />}
+                    variant="outline"
+                  >
+                    + Penjualan Baru
+                  </Button>
               }
             />
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-border">
               {dashboard.recent_sales.map((sale) => (
                 <li
                   key={sale.id}
                   className="flex flex-wrap items-center justify-between gap-3 py-2"
                 >
-                  <div>
-                    <p className="text-sm font-medium text-slate-900">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-medium text-foreground">
                       {sale.transaction_number}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted-foreground">
                       {new Date(sale.transaction_date).toLocaleString("id-ID")}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
                     <StatusBadge status={sale.order_status} />
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-foreground">
                       {formatRupiah(Number(sale.total_amount))}
                     </p>
-                    <Link
-                      href={`/sales/${sale.id}`}
-                      className="text-xs font-medium text-slate-900 underline"
+                    <Button
+                      render={<Link href={`/sales/${sale.id}`} />}
+                      variant="outline"
+                      size="xs"
                     >
+                      <ChevronRight className="h-4 w-4" />
                       Detail
-                    </Link>
+                    </Button>
                   </div>
                 </li>
               ))}
@@ -499,22 +601,22 @@ export default async function DashboardPage({
         <Panel title="Informasi Bisnis & Sesi Aktif">
           <dl className="space-y-3 text-sm">
             <div>
-              <dt className="text-slate-500">Nama bisnis</dt>
-              <dd className="font-medium text-slate-900">
+              <dt className="text-muted-foreground">Nama bisnis</dt>
+              <dd className="font-medium text-foreground">
                 {settings?.business_name ?? "BizManage"}
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Alamat</dt>
-              <dd className="text-slate-900">{settings?.address ?? "-"}</dd>
+              <dt className="text-muted-foreground">Alamat</dt>
+              <dd className="text-foreground">{settings?.address ?? "-"}</dd>
             </div>
             <div>
-              <dt className="text-slate-500">Telepon</dt>
-              <dd className="text-slate-900">{settings?.phone ?? "-"}</dd>
+              <dt className="text-muted-foreground">Telepon</dt>
+              <dd className="text-foreground">{settings?.phone ?? "-"}</dd>
             </div>
             <div>
-              <dt className="text-slate-500">Pengguna aktif</dt>
-              <dd className="text-slate-900">
+              <dt className="text-muted-foreground">Pengguna aktif</dt>
+              <dd className="text-foreground">
                 {user.username} · {user.role}
               </dd>
             </div>

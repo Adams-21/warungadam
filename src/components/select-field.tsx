@@ -18,7 +18,7 @@ export function SelectField({
   id,
   defaultValue = "",
   children,
-  className = "mt-1 h-10 w-full bg-white",
+  className = "mt-1 h-10 w-full bg-card",
   disabled = false,
   placeholder = "Pilih...",
   onValueChange,

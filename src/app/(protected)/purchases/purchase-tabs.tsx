@@ -1,9 +1,5 @@
 import Link from "next/link";
-
-const tabClass =
-  "inline-flex rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900";
-const activeTabClass =
-  "inline-flex rounded-md bg-teal-600 px-3 py-1.5 text-sm font-medium text-white";
+import { Button } from "@/components/ui";
 
 export function PurchaseTabs({
   active,
@@ -11,19 +7,23 @@ export function PurchaseTabs({
   active: "orders" | "packaging";
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
-      <Link
-        href="/purchases"
-        className={active === "orders" ? activeTabClass : tabClass}
+    <div className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-2 shadow-xs">
+      <Button
+        render={<Link href="/purchases" />}
+        variant={active === "orders" ? "default" : "ghost"}
+        size="sm"
+        aria-current={active === "orders" ? "page" : undefined}
       >
         Pesanan Produk
-      </Link>
-      <Link
-        href="/purchases/packaging"
-        className={active === "packaging" ? activeTabClass : tabClass}
+      </Button>
+      <Button
+        render={<Link href="/purchases/packaging" />}
+        variant={active === "packaging" ? "default" : "ghost"}
+        size="sm"
+        aria-current={active === "packaging" ? "page" : undefined}
       >
         Pembelian Kemasan
-      </Link>
+      </Button>
     </div>
   );
 }

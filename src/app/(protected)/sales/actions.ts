@@ -3,6 +3,7 @@
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { paymentMethodSchema } from "@/components/shared/payment-method-helpers";
 import { ActionError } from "@/lib/action-error";
 import type { ActionState } from "@/lib/action-state";
 import { logActivity } from "@/lib/activity";
@@ -41,10 +42,7 @@ import {
   validateSalePaidStatus,
   validateSaleSettlementStatus,
 } from "./sales-payment-helpers";
-import {
-  SALE_PAYMENT_METHODS,
-  SALE_PAYMENT_STATUS_INPUTS,
-} from "./types";
+import { SALE_PAYMENT_STATUS_INPUTS } from "./types";
 
 const moneyInputSchema = z.preprocess(
   (value) => (value === "" || value === null || value === undefined ? "0" : value),
@@ -76,7 +74,7 @@ const createSaleSchema = z.object({
   transaction_date: z.date("Tanggal transaksi tidak valid."),
   external_order_number: optionalTextSchema,
   payment_status: z.enum(SALE_PAYMENT_STATUS_INPUTS),
-  payment_method: z.enum(SALE_PAYMENT_METHODS),
+  payment_method: paymentMethodSchema,
   package_size_id: z.preprocess(
     (value) => (value === "" || value === null || value === undefined ? null : value),
     uuidSchema.nullable(),
@@ -87,6 +85,7 @@ const createSaleSchema = z.object({
   ),
   discount_amount: moneyInputSchema,
   additional_fee_amount: moneyInputSchema,
+  additional_fee_note: optionalTextSchema,
   items: z.array(saleItemSchema).min(1, "Minimal satu item wajib diisi"),
   packaging_overrides: z.array(packagingUsageSchema).default([]),
   extra_materials: z.array(packagingUsageSchema).default([]),
@@ -99,7 +98,7 @@ const voidSaleSchema = z.object({
 
 const markPaidSaleSchema = z.object({
   id: uuidSchema,
-  payment_method: z.enum(SALE_PAYMENT_METHODS),
+  payment_method: paymentMethodSchema,
 });
 
 const markSettledSaleSchema = z.object({
@@ -162,6 +161,7 @@ export async function createSaleAction(
       package_count: formData.get("package_count"),
       discount_amount: formData.get("discount_amount"),
       additional_fee_amount: formData.get("additional_fee_amount"),
+      additional_fee_note: formData.get("additional_fee_note"),
       items: variantIds.map((variantId, index) => ({
         variant_id: variantId,
         qty: quantities[index],
@@ -374,6 +374,7 @@ export async function createSaleAction(
           subtotal_amount: summary.subtotal,
           discount_amount: data.discount_amount,
           additional_fee_amount: data.additional_fee_amount,
+          additional_fee_note: data.additional_fee_note ?? null,
           total_amount: summary.totalRevenue,
           admin_fee_estimate_rate: adminFeeRate,
           admin_fee_estimate_amount: adminFeeEstimate,
@@ -530,6 +531,7 @@ export async function createSaleAction(
 
     return {
       success: `Transaksi ${created.transaction_number} berhasil dicatat.`,
+      saleId: created.id,
     };
   } catch (error) {
     return { error: getErrorMessage(error) };

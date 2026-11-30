@@ -7,12 +7,12 @@ import {
   Label,
   SubmitButton,
   inputClass,
-  secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { EMPTY_ACTION_STATE } from "@/lib/action-state";
 import { formatNumber, formatRupiah } from "@/lib/format";
 import { useActionState, useState } from "react";
+import { Trash2Icon } from "lucide-react";
 import { createCustomerReturnAction } from "../actions";
 import type { CustomerReturnSaleView, CustomerReturnVariantView } from "../types";
 
@@ -106,7 +106,7 @@ export function NewCustomerReturnForm({
             type="date"
             required
             defaultValue={todayInput()}
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
           />
         </div>
         <div>
@@ -117,7 +117,7 @@ export function NewCustomerReturnForm({
             name="original_sale_id"
             defaultValue={saleId}
             id="original_sale_id"
-            className="mt-1 h-10 w-full bg-white"
+            className="mt-1 h-10 w-full bg-card"
             onValueChange={(value) => handleSaleChange(value)}
             placeholder="Tanpa transaksi asal"
           >
@@ -148,14 +148,19 @@ export function NewCustomerReturnForm({
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-slate-800">Barang Retur</h3>
-          <Button type="button" onClick={addBlankRow} className={secondaryButtonClass}>
+          <h3 className="text-sm font-semibold text-foreground">Barang Retur</h3>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={addBlankRow}
+          >
             Tambah Barang
           </Button>
         </div>
 
         {rows.length === 0 ? (
-          <p className="rounded-md border border-dashed border-slate-300 p-4 text-sm text-slate-500">
+          <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
             Pilih transaksi asal atau tambah barang tanpa referensi.
           </p>
         ) : (
@@ -167,18 +172,18 @@ export function NewCustomerReturnForm({
               return (
                 <div
                   key={row.key}
-                  className="grid gap-3 rounded-md border border-slate-200 p-3 md:grid-cols-[2fr_1fr_1fr_1fr_auto]"
+                  className="grid gap-3 rounded-xl border border-border p-3 md:grid-cols-[2fr_1fr_1fr_1fr_auto]"
                 >
                   <div>
-                    <Label className="text-xs font-medium text-slate-600">
+                    <Label className="text-xs font-medium text-muted-foreground">
                       Varian Barang
                     </Label>
                     {saleItem ? (
                       <>
                         <input type="hidden" name="sale_item_id" value={row.sale_item_id} />
                         <input type="hidden" name="variant_id" value={row.variant_id} />
-                        <p className="mt-1 text-sm text-slate-800">{saleItem.variant_label}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="mt-1 text-sm text-foreground">{saleItem.variant_label}</p>
+                        <p className="text-xs text-muted-foreground">
                           Maks. {formatNumber(saleItem.available_qty)} · HPP{" "}
                           {formatRupiah(row.unit_cost === "" ? 0 : Number(row.unit_cost))}
                         </p>
@@ -188,7 +193,7 @@ export function NewCustomerReturnForm({
                         <input type="hidden" name="sale_item_id" value="" />
                         <SelectField
                           defaultValue={row.variant_id}
-                          className="mt-1 h-10 w-full bg-white"
+                          className="mt-1 h-10 w-full bg-card"
                           onValueChange={(value) => {
                             const variant = variants.find(
                               (item) => item.id === value,
@@ -211,7 +216,7 @@ export function NewCustomerReturnForm({
                     )}
                   </div>
                   <div>
-                    <Label htmlFor={`qty-${index}`} className="text-xs font-medium text-slate-600">
+                    <Label htmlFor={`qty-${index}`} className="text-xs font-medium text-muted-foreground">
                       Jumlah
                     </Label>
                     <Input
@@ -224,18 +229,18 @@ export function NewCustomerReturnForm({
                       value={row.qty}
                       onChange={(event) => updateRow(row.key, { qty: event.target.value })}
                       required
-                      className="mt-1 h-10 bg-white"
+                      className="mt-1 h-10 bg-card"
                     />
                   </div>
                   <div>
-                    <Label htmlFor={`condition-${index}`} className="text-xs font-medium text-slate-600">
+                    <Label htmlFor={`condition-${index}`} className="text-xs font-medium text-muted-foreground">
                       Kondisi
                     </Label>
                     <SelectField
                       name="condition"
                       defaultValue={row.condition}
                       id={`condition-${index}`}
-                      className="mt-1 h-10 w-full bg-white"
+                      className="mt-1 h-10 w-full bg-card"
                       onValueChange={(value) =>
                         updateRow(row.key, { condition: value })
                       }
@@ -245,7 +250,7 @@ export function NewCustomerReturnForm({
                     </SelectField>
                   </div>
                   <div>
-                    <Label htmlFor={`cost-${index}`} className="text-xs font-medium text-slate-600">
+                    <Label htmlFor={`cost-${index}`} className="text-xs font-medium text-muted-foreground">
                       HPP Baru
                     </Label>
                     <Input
@@ -259,15 +264,18 @@ export function NewCustomerReturnForm({
                         updateRow(row.key, { unit_cost: event.target.value })
                       }
                       readOnly={Boolean(saleItem)}
-                      className="mt-1 h-10 bg-white"
+                      className="mt-1 h-10 bg-card"
                     />
                   </div>
                   <Button
                     type="button"
+                    variant="destructive"
+                    size="icon"
+                    aria-label="Hapus baris"
                     onClick={() => removeRow(row.key)}
-                    className={`${secondaryButtonClass} self-end`}
+                    className="self-end"
                   >
-                    Hapus
+                    <Trash2Icon className="h-4 w-4" />
                   </Button>
                 </div>
               );
@@ -276,12 +284,12 @@ export function NewCustomerReturnForm({
         )}
       </div>
 
-      <div className="rounded-md bg-slate-50 p-4">
-        <p className="text-sm text-slate-600">
+      <div className="rounded-xl bg-muted p-4">
+        <p className="text-sm text-muted-foreground">
           Estimasi dana retur sebelum diskon transaksi:{" "}
-          <strong className="text-slate-900">{formatRupiah(estimatedRefund)}</strong>
+          <strong className="text-foreground">{formatRupiah(estimatedRefund)}</strong>
         </p>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-muted-foreground">
           HPP input hanya dipakai untuk retur tanpa transaksi asal.
         </p>
       </div>

@@ -47,26 +47,26 @@ export function ReceiveGoodsForm({
           type="date"
           required
           defaultValue={today}
-          className="mt-1 h-10 bg-white"
+          className="mt-1 h-10 bg-card"
         />
       </div>
-      <div className="overflow-hidden rounded-lg border border-slate-200">
+      <div className="overflow-hidden rounded-xl border border-border">
         <Table>
-          <TableHeader className="bg-slate-50">
-            <TableRow className="hover:bg-teal-50/40">
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Varian</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Sisa</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Jumlah Diterima</TableHead>
+          <TableHeader className="bg-muted">
+            <TableRow className="hover:bg-muted/60">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Varian</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Sisa</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Jumlah Diterima</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody className="divide-y divide-slate-100">
+          <TableBody className="divide-y divide-border">
             {receivableItems.map((item) => (
-              <TableRow key={item.id} className="hover:bg-teal-50/40">
-                <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{item.variant_label}</TableCell>
-                <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+              <TableRow key={item.id} className="hover:bg-muted/60">
+                <TableCell className="px-3 py-3 align-top text-sm text-foreground">{item.variant_label}</TableCell>
+                <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                   {formatNumber(item.remaining_qty, 4)} {item.unit_name}
                 </TableCell>
-                <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                   <input type="hidden" name="purchase_item_id" value={item.id} />
                   <Input
                     name="received_qty"
@@ -76,7 +76,7 @@ export function ReceiveGoodsForm({
                     step="0.0001"
                     defaultValue="0"
                     required
-                    className="mt-1 h-10 bg-white"
+                    className="mt-1 h-10 bg-card"
                   />
                 </TableCell>
               </TableRow>

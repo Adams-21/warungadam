@@ -1,4 +1,7 @@
-import { SALE_PAYMENT_METHODS, type SalePaymentMethodValue } from "./types";
+import {
+  isValidPaymentMethodValue,
+  resolvePaymentMethodLabel,
+} from "@/components/shared/payment-method-helpers";
 
 export function resolveSalePaymentStatus(
   input: string,
@@ -6,19 +9,14 @@ export function resolveSalePaymentStatus(
   return input === "Lunas" ? "Dibayar" : "Belum_dibayar";
 }
 
-export function isSalePaymentMethod(
-  value: unknown,
-): value is SalePaymentMethodValue {
-  return (
-    typeof value === "string" &&
-    SALE_PAYMENT_METHODS.some((method) => method === value)
-  );
+export function isSalePaymentMethod(value: unknown): boolean {
+  return isValidPaymentMethodValue(value);
 }
 
 export function salePaymentMethodLabel(
   value: string | null | undefined,
 ): string {
-  return value && value.trim() !== "" ? value : "-";
+  return resolvePaymentMethodLabel(value);
 }
 
 export function salePaymentHistoryReason(method: string): string {

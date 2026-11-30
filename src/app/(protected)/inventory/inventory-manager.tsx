@@ -6,8 +6,6 @@ import {
   Input,
   Label,
   SubmitButton,
-  primaryButtonClass,
-  secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { EMPTY_ACTION_STATE } from "@/lib/action-state";
@@ -40,21 +38,17 @@ function ModalFrame({
         type="button"
         aria-label="Tutup"
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-slate-900/40"
+        className="absolute inset-0 cursor-default bg-foreground/40"
       />
-      <aside className="relative z-10 h-full w-full max-w-md overflow-y-auto bg-white p-6 shadow-xl">
+      <aside className="relative z-10 h-full w-full max-w-md overflow-y-auto bg-card p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+            <h3 className="text-lg font-semibold text-foreground">{title}</h3>
             {description ? (
-              <p className="mt-1 text-sm text-slate-600">{description}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{description}</p>
             ) : null}
           </div>
-          <Button
-            type="button"
-            onClick={onClose}
-            className={secondaryButtonClass}
-          >
+          <Button type="button" variant="outline" size="sm" onClick={onClose}>
             Tutup
           </Button>
         </div>
@@ -77,11 +71,7 @@ export function StockAdjustmentModal({
 
   return (
     <>
-      <Button
-        type="button"
-        className={primaryButtonClass}
-        onClick={() => setOpen(true)}
-      >
+      <Button type="button" variant="default" onClick={() => setOpen(true)}>
         Penyesuaian Stok
       </Button>
 
@@ -100,7 +90,7 @@ export function StockAdjustmentModal({
               name="variant_id"
               defaultValue=""
               id="variant_id"
-              className="mt-1 h-10 w-full bg-white"
+              className="mt-1 h-10 w-full bg-card"
               placeholder="Pilih varian"
             >
               <option value="">Pilih varian</option>
@@ -121,7 +111,7 @@ export function StockAdjustmentModal({
                 name="direction"
                 defaultValue="IN"
                 id="direction"
-                className="mt-1 h-10 w-full bg-white"
+                className="mt-1 h-10 w-full bg-card"
               >
                 <option value="IN">Tambah stok</option>
                 <option value="OUT">Kurangi stok</option>
@@ -138,7 +128,7 @@ export function StockAdjustmentModal({
                 min="0.0001"
                 step="0.0001"
                 required
-                className="mt-1 h-10 bg-white"
+                className="mt-1 h-10 bg-card"
                 placeholder="0"
               />
             </div>
@@ -155,9 +145,9 @@ export function StockAdjustmentModal({
               min="0"
               step="1"
               defaultValue="0"
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
             />
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-muted-foreground">
               Dipakai hanya untuk penambahan stok. Untuk pengurangan, HPP
               mengikuti batch FIFO.
             </p>
@@ -172,20 +162,21 @@ export function StockAdjustmentModal({
               name="reason"
               required
               maxLength={500}
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
               placeholder="Contoh: Hasil hitung fisik"
             />
           </div>
 
           <ActionMessage state={state} />
           <div className="flex items-center gap-3">
-            <SubmitButton pending={pending} className={primaryButtonClass}>
+            <SubmitButton pending={pending} variant="default">
               Simpan Penyesuaian
             </SubmitButton>
             <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => setOpen(false)}
-              className={secondaryButtonClass}
             >
               Batal
             </Button>

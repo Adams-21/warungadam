@@ -1,6 +1,6 @@
 import type { ActionState } from "@/lib/action-state";
 import { cn } from "cn";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import {
   Alert,
   AlertDescription,
@@ -8,6 +8,11 @@ import {
 } from "./ui/alert";
 import { Badge } from "./ui/badge";
 import { Button, buttonVariants } from "./ui/button";
+import {
+  resolveStatusTone,
+  statusToneClasses,
+  type StatusTone,
+} from "./status-tones";
 import {
   Card,
   CardContent,
@@ -19,56 +24,20 @@ import {
 export { DateRangeFields } from "./date-range-fields";
 
 export const inputClass =
-  "mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 shadow-sm transition-colors placeholder:text-slate-400 focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20 tabular-nums";
+  "mt-1 h-10 w-full rounded-xl border border-input bg-card px-3 text-sm text-foreground shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:border-ring/30 focus-visible:ring-2 focus-visible:ring-ring/15 tabular-nums";
 
 export const primaryButtonClass = cn(
   buttonVariants({ variant: "default" }),
-  "h-10 rounded-lg px-4 shadow-sm",
+  "h-10 px-5 shadow-xs",
 );
 
 export const secondaryButtonClass = cn(
   buttonVariants({ variant: "outline" }),
-  "h-9 rounded-lg border-slate-200 px-3 text-slate-700 shadow-sm",
+  "h-9 px-3 shadow-xs",
 );
 
-export type StatusTone = "success" | "warning" | "danger" | "neutral" | "info";
-
-const statusToneClasses: Record<StatusTone, string> = {
-  success: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  warning: "border-amber-200 bg-amber-50 text-amber-700",
-  danger: "border-rose-200 bg-rose-50 text-rose-700",
-  neutral: "border-slate-200 bg-slate-100 text-slate-700",
-  info: "border-sky-200 bg-sky-50 text-sky-700",
-};
-
-export function resolveStatusTone(status: string): StatusTone {
-  const value = status.toUpperCase().replace(/[\s-]+/g, "_");
-  if (
-    /PAID|COMPLETED|ACTIVE|LUNAS|DIBAYAR|SELESAI|DITERIMA_SELURUHNYA|SUDAH_CAIR|DANA_DIKEMBALIKAN|DISETUJUI|AKTIF/.test(
-      value,
-    )
-  ) {
-    return "success";
-  }
-  if (
-    /PARTIAL|LOW_STOCK|SEBAGIAN|DITERIMA_SEBAGIAN|MENUNGGU|DALAM_PROSES|BELUM_DAPAT_DIPASTIKAN|MENIPIS|SEDIKIT/.test(
-      value,
-    )
-  ) {
-    return "warning";
-  }
-  if (
-    /UNPAID|VOID|EXPIRED|DIBATALKAN|DITOLAK|BELUM_DIBAYAR|KEDALUWARSA/.test(
-      value,
-    )
-  ) {
-    return "danger";
-  }
-  if (/BARU|DRAF|BELUM_CAIR|BELUM_DIPROSES|BELUM_DIAJUKAN/.test(value)) {
-    return "neutral";
-  }
-  return "info";
-}
+export { resolveStatusTone } from "./status-tones";
+export type { StatusTone } from "./status-tones";
 
 export function StatusBadge({
   status,
@@ -94,31 +63,23 @@ export function StatCard({
   value,
   note,
   tone = "default",
+  trend,
 }: {
   label: string;
   value: string;
   note?: string;
   tone?: "default" | StatusTone;
+  trend?: ReactNode;
 }) {
-  const valueTone =
-    tone === "default"
-      ? "text-slate-900"
-      : tone === "success"
-        ? "text-emerald-700"
-        : tone === "danger"
-          ? "text-rose-700"
-          : tone === "warning"
-            ? "text-amber-700"
-            : tone === "info"
-              ? "text-sky-700"
-              : "text-slate-900";
+  const valueTone = "text-foreground";
 
   return (
-    <Card className="border-slate-200/80 bg-white shadow-sm">
-      <CardHeader>
-        <CardTitle className="text-sm font-medium text-slate-600">
+    <Card data-tone={tone} className="border-border bg-card shadow-xs">
+      <CardHeader className="flex flex-row items-center justify-between gap-2">
+        <CardTitle className="text-sm font-medium tracking-tight text-muted-foreground">
           {label}
         </CardTitle>
+        {trend ? <div className="shrink-0">{trend}</div> : null}
       </CardHeader>
       <CardContent>
         <p
@@ -127,7 +88,7 @@ export function StatCard({
         >
           {value}
         </p>
-        {note ? <p className="mt-1 text-xs text-slate-500">{note}</p> : null}
+        {note ? <p className="mt-1 text-xs text-muted-foreground">{note}</p> : null}
       </CardContent>
     </Card>
   );
@@ -146,14 +107,14 @@ export function EmptyState({
 }) {
   return (
     <Card
-      className={`border-dashed border-slate-200 bg-slate-50/60 text-center shadow-none ${
+      className={`border-dashed border-border bg-muted/40 text-center shadow-none ${
         compact ? "gap-2 py-4" : "gap-2 py-8"
       }`}
     >
       <CardContent>
-        <p className="text-sm font-medium text-slate-800">{title}</p>
+        <p className="text-sm font-medium tracking-tight text-foreground">{title}</p>
         {description ? (
-          <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
+          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
             {description}
           </p>
         ) : null}
@@ -175,10 +136,10 @@ export function PageHeading({
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           {title}
         </h1>
-        <p className="mt-1 max-w-3xl text-sm text-slate-600">{description}</p>
+        <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{description}</p>
       </div>
       {actions ? (
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">{actions}</div>
@@ -199,13 +160,13 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <Card className={cn("border-slate-200/80 bg-white shadow-sm", className)}>
+    <Card className={cn("border-border bg-card shadow-xs", className)}>
       <CardHeader>
-        <CardTitle className="text-base font-semibold text-slate-900">
+        <CardTitle className="text-base font-semibold tracking-tight text-foreground">
           {title}
         </CardTitle>
         {description ? (
-          <CardDescription className="text-sm text-slate-600">
+          <CardDescription className="text-sm text-muted-foreground">
             {description}
           </CardDescription>
         ) : null}
@@ -218,18 +179,18 @@ export function Panel({
 export function ActionMessage({ state }: { state: ActionState }) {
   if (state.error) {
     return (
-      <Alert variant="destructive" className="mt-3 border-rose-200 bg-rose-50 text-rose-700">
+      <Alert variant="destructive" className="mt-3 border-destructive-border bg-destructive-surface text-destructive">
         <AlertTitle className="text-sm font-medium">Gagal</AlertTitle>
-        <AlertDescription className="text-rose-700">{state.error}</AlertDescription>
+        <AlertDescription className="text-destructive">{state.error}</AlertDescription>
       </Alert>
     );
   }
 
   if (state.success) {
     return (
-      <Alert className="mt-3 border-emerald-200 bg-emerald-50 text-emerald-700">
+      <Alert className="mt-3 border-primary bg-primary text-primary-foreground">
         <AlertTitle className="text-sm font-medium">Berhasil</AlertTitle>
-        <AlertDescription className="text-emerald-700">{state.success}</AlertDescription>
+        <AlertDescription className="text-primary-foreground">{state.success}</AlertDescription>
       </Alert>
     );
   }
@@ -239,15 +200,27 @@ export function ActionMessage({ state }: { state: ActionState }) {
 
 export function SubmitButton({
   pending,
+  disabled = false,
   children,
-  className = primaryButtonClass,
+  className,
+  variant = "default",
+  size = "default",
 }: {
   pending: boolean;
+  disabled?: boolean;
   children: ReactNode;
   className?: string;
+  variant?: ComponentProps<typeof Button>["variant"];
+  size?: ComponentProps<typeof Button>["size"];
 }) {
   return (
-    <Button type="submit" className={className} disabled={pending}>
+    <Button
+      type="submit"
+      variant={variant}
+      size={size}
+      className={className}
+      disabled={pending || disabled}
+    >
       {pending ? "Menyimpan..." : children}
     </Button>
   );

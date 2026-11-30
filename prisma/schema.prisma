@@ -544,6 +544,7 @@ model Sales {
   subtotal_amount           BigInt
   discount_amount           BigInt               @default(0)
   additional_fee_amount     BigInt               @default(0)
+  additional_fee_note       String?
   total_amount              BigInt
   admin_fee_estimate_rate   Decimal              @default(0) @db.Decimal(5, 2)
   admin_fee_estimate_amount BigInt               @default(0)

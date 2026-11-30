@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -9,6 +10,7 @@ import {
   SearchIcon,
   Trash2Icon,
 } from "lucide-react";
+import { toast } from "sonner";
 import {
   ActionMessage,
   Badge,
@@ -18,6 +20,8 @@ import {
   Panel,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
+import { PaymentMethodSelector } from "@/components/shared/payment-method-selector";
+import { validatePaymentMethodValue } from "@/components/shared/payment-method-helpers";
 import { EMPTY_ACTION_STATE, type ActionState } from "@/lib/action-state";
 import { parseStrictDateInput } from "@/lib/date-range";
 import { formatNumber, formatRupiah } from "@/lib/format";
@@ -34,10 +38,11 @@ import type {
   SalePackageSizeView,
   SaleVariantOptionView,
 } from "../types";
+import { SALE_PAYMENT_STATUS_INPUTS } from "../types";
 import {
-  SALE_PAYMENT_METHODS,
-  SALE_PAYMENT_STATUS_INPUTS,
-} from "../types";
+  resolveSaleDetailPath,
+  shouldDisableSaleSubmit,
+} from "./new-sale-submit-helpers";
 import {
   addPosVariant,
   capPosQty,
@@ -74,8 +79,12 @@ export function NewSaleForm({
   adminFeeRate: number;
   today: string;
 }) {
+  const router = useRouter();
   const nextItemKey = useRef(1);
   const nextExtraKey = useRef(0);
+  const submittingRef = useRef(false);
+  const redirectedRef = useRef(false);
+  const [navigating, setNavigating] = useState(false);
   const [channelId, setChannelId] = useState(() =>
     resolveDefaultSalesChannelId(channels),
   );
@@ -87,6 +96,7 @@ export function NewSaleForm({
   const [paymentStatus, setPaymentStatus] = useState<string>(
     SALE_PAYMENT_STATUS_INPUTS[0],
   );
+  const [paymentMethod, setPaymentMethod] = useState("Tunai");
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [rows, setRows] = useState<ItemRow[]>([]);
   const [extraRows, setExtraRows] = useState<ExtraMaterialRow[]>([]);
@@ -95,14 +105,41 @@ export function NewSaleForm({
   );
   const [state, formAction, pending] = useActionState(
     async (prevState: ActionState, formData: FormData): Promise<ActionState> => {
-      const rawDate = formData.get("transaction_date");
-      if (typeof rawDate !== "string" || !parseStrictDateInput(rawDate)) {
-        return { error: "Tanggal transaksi tidak valid." };
+      if (submittingRef.current) return prevState;
+      submittingRef.current = true;
+      try {
+        const rawDate = formData.get("transaction_date");
+        if (typeof rawDate !== "string" || !parseStrictDateInput(rawDate)) {
+          return { error: "Tanggal transaksi tidak valid." };
+        }
+        const methodError = validatePaymentMethodValue(
+          formData.get("payment_method"),
+        );
+        if (methodError) return { error: methodError };
+        return await createSaleAction(prevState, formData);
+      } finally {
+        submittingRef.current = false;
       }
-      return createSaleAction(prevState, formData);
     },
     EMPTY_ACTION_STATE,
   );
+
+  const saleDetailPath = resolveSaleDetailPath(state);
+
+  useEffect(() => {
+    if (!saleDetailPath || redirectedRef.current) return;
+    redirectedRef.current = true;
+    setNavigating(true);
+    toast.success(state.success ?? "Transaksi penjualan berhasil disimpan.");
+    router.push(saleDetailPath);
+  }, [router, saleDetailPath, state.success]);
+
+  const submitDisabled =
+    shouldDisableSaleSubmit({
+      pending,
+      navigating,
+      itemCount: rows.length,
+    }) || Boolean(validatePaymentMethodValue(paymentMethod));
 
   const selectedChannel = channels.find((channel) => channel.id === channelId);
   const selectedSize = packageSizes.find((size) => size.id === packageSizeId);
@@ -230,15 +267,15 @@ export function NewSaleForm({
   const itemCount = rows.reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
 
   return (
-    <form action={formAction} className="space-y-6">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="lg:col-span-7">
+    <form action={formAction} className="space-y-4 sm:space-y-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-6">
+        <section className="min-w-0 md:col-span-6">
           <Panel
             title="Katalog Produk Cepat"
             description="Ketuk kartu produk untuk menambah 1 item; kuantitas otomatis dibatasi sisa stok."
           >
             <div className="relative">
-              <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
+              <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -249,11 +286,11 @@ export function NewSaleForm({
             </div>
 
             {filteredVariants.length === 0 ? (
-              <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-500">
+              <div className="mt-4 rounded-xl border border-dashed border-border bg-muted p-6 text-center text-sm text-muted-foreground">
                 Tidak ada varian yang cocok dengan pencarian.
               </div>
             ) : (
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {filteredVariants.map((variant) => {
                   const cartQty = getPosCartQty(rows, variant.id);
                   const remaining = Math.max(0, variant.stock_qty - cartQty);
@@ -261,20 +298,18 @@ export function NewSaleForm({
                   const price = Number(resolvePosVariantPrice(variant, channelId));
 
                   return (
-                    <button
+                    <Button
                       key={variant.id}
                       type="button"
+                      variant="outline"
                       disabled={disabled}
                       aria-label={`Tambah ${variant.label}`}
                       onClick={() => handleVariantTap(variant)}
-                      className="flex min-h-[10rem] flex-col justify-between rounded-xl border border-slate-200 bg-white p-3 text-left shadow-sm transition hover:border-teal-400 hover:bg-teal-50/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-slate-200 disabled:hover:bg-white"
+                      className="flex h-auto min-h-[10rem] w-full flex-col justify-between whitespace-normal rounded-2xl border border-border bg-card p-3 text-left shadow-xs transition hover:border-foreground/20 hover:bg-muted/40 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border disabled:hover:bg-card"
                     >
                       <span className="block">
-                        <span className="block break-words text-sm font-semibold leading-snug text-slate-900">
+                        <span className="block break-words text-sm font-semibold leading-snug tracking-tight text-foreground">
                           {variant.label}
-                        </span>
-                        <span className="mt-1 block text-base font-bold text-teal-700">
-                          {formatRupiah(price)}
                         </span>
                       </span>
                       <span className="mt-3 flex flex-wrap gap-1.5">
@@ -282,8 +317,8 @@ export function NewSaleForm({
                           variant="outline"
                           className={
                             disabled
-                              ? "border-slate-200 bg-slate-100 text-slate-500"
-                              : "border-teal-200 bg-teal-50 text-teal-700"
+                              ? "border-border bg-muted text-muted-foreground"
+                              : "border-border bg-card text-muted-foreground"
                           }
                         >
                           {disabled
@@ -291,12 +326,15 @@ export function NewSaleForm({
                             : `Sisa ${formatNumber(variant.stock_qty, 4)} ${variant.unit_name}`}
                         </Badge>
                         {cartQty > 0 ? (
-                          <Badge className="border-amber-200 bg-amber-50 text-amber-700">
+                          <Badge className="border-foreground/40 bg-card text-foreground">
                             {formatNumber(cartQty, 4)} di keranjang
                           </Badge>
                         ) : null}
                       </span>
-                    </button>
+                      <span className="mt-3 block text-lg font-bold tabular-nums text-foreground">
+                        {formatRupiah(price)}
+                      </span>
+                    </Button>
                   );
                 })}
               </div>
@@ -304,7 +342,7 @@ export function NewSaleForm({
           </Panel>
         </section>
 
-        <aside className="self-start lg:col-span-5 lg:sticky lg:top-4">
+        <aside className="min-w-0 self-start md:col-span-6 md:sticky md:top-20">
           <Panel
             title="Keranjang & Pembayaran"
             description="Pilih kanal, susun item, lalu selesaikan transaksi."
@@ -318,7 +356,7 @@ export function NewSaleForm({
                   name="sales_channel_id"
                   defaultValue={channelId}
                   id="sales_channel_id"
-                  className="mt-1 h-11 w-full bg-white"
+                  className="mt-1 h-11 w-full bg-card"
                   placeholder="Pilih kanal"
                   onValueChange={handleChannelChange}
                 >
@@ -338,7 +376,7 @@ export function NewSaleForm({
                   name="package_size_id"
                   defaultValue={packageSizeId}
                   id="package_size_id"
-                  className="mt-1 h-11 w-full bg-white"
+                  className="mt-1 h-11 w-full bg-card"
                   onValueChange={(value) => {
                     setPackageSizeId(value);
                     setUsageOverrides({});
@@ -370,14 +408,14 @@ export function NewSaleForm({
                   setPackageCount(event.target.value);
                   setUsageOverrides({});
                 }}
-                className="mt-1 h-11 bg-white"
+                className="mt-1 h-11 bg-card"
               />
             </div>
 
             <div className="mt-5">
-              <h3 className="text-sm font-semibold text-slate-900">Keranjang</h3>
+              <h3 className="text-sm font-semibold text-foreground">Keranjang</h3>
               {rows.length === 0 ? (
-                <div className="mt-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-sm text-slate-500">
+                <div className="mt-2 rounded-xl border border-dashed border-border bg-muted p-4 text-center text-sm text-muted-foreground">
                   Belum ada item. Ketuk produk di katalog untuk menambah.
                 </div>
               ) : (
@@ -395,28 +433,27 @@ export function NewSaleForm({
                     return (
                       <div
                         key={row.key}
-                        className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
+                        className="rounded-xl border border-border bg-card p-3 shadow-xs"
                       >
                         <input type="hidden" name="variant_id" value={row.variant_id} />
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="break-words text-sm font-semibold text-slate-900">
+                            <p className="break-words text-sm font-semibold text-foreground">
                               {variant?.label ?? "Varian tidak ditemukan"}
                             </p>
-                            <p className="mt-0.5 text-xs text-slate-500">
+                            <p className="mt-0.5 text-xs text-muted-foreground">
                               {formatRupiah(Number(row.unit_selling_price) || 0)} /{" "}
                               {variant?.unit_name ?? "unit"}
                             </p>
                           </div>
                           <Button
                             type="button"
-                            variant="ghost"
+                            variant="destructive"
                             size="icon"
                             aria-label={`Hapus ${variant?.label ?? "item"}`}
                             onClick={() => removeRow(row.key)}
-                            className="text-rose-600"
                           >
-                            <Trash2Icon />
+                            <Trash2Icon className="h-4 w-4" />
                           </Button>
                         </div>
                         <div className="mt-3 flex items-center justify-between gap-3">
@@ -462,11 +499,11 @@ export function NewSaleForm({
                             </Button>
                           </div>
                           <div className="text-right">
-                            <p className="text-sm font-semibold text-slate-900">
+                            <p className="text-sm font-semibold text-foreground">
                               {formatRupiah(subtotal)}
                             </p>
                             {Number(row.item_discount) > 0 ? (
-                              <p className="text-xs text-slate-500">
+                              <p className="text-xs text-muted-foreground">
                                 Diskon {formatRupiah(Number(row.item_discount))}
                               </p>
                             ) : null}
@@ -484,13 +521,13 @@ export function NewSaleForm({
             <div className="mt-5">
               <Label>Status Pembayaran</Label>
               <input type="hidden" name="payment_status" value={paymentStatus} />
-              <div className="mt-2 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+              <div className="mt-2 grid grid-cols-2 gap-2 rounded-xl bg-muted p-1">
                 <Button
                   type="button"
                   variant={paymentStatus === "Lunas" ? "default" : "ghost"}
                   aria-pressed={paymentStatus === "Lunas"}
                   onClick={() => setPaymentStatus("Lunas")}
-                  className="h-11 rounded-lg text-sm font-semibold"
+                  className="h-11 text-sm font-semibold"
                 >
                   Lunas
                 </Button>
@@ -501,7 +538,7 @@ export function NewSaleForm({
                   }
                   aria-pressed={paymentStatus === "Belum_dibayar"}
                   onClick={() => setPaymentStatus("Belum_dibayar")}
-                  className="h-11 rounded-lg text-sm font-semibold"
+                  className="h-11 text-sm font-semibold"
                 >
                   Belum Dibayar
                 </Button>
@@ -509,30 +546,21 @@ export function NewSaleForm({
             </div>
 
             <div className="mt-4">
-              <Label htmlFor="payment_method" className="text-sm font-medium">
-                Metode Pembayaran
-              </Label>
-              <SelectField
-                name="payment_method"
+              <PaymentMethodSelector
                 id="payment_method"
-                defaultValue={SALE_PAYMENT_METHODS[0]}
-                className="mt-1 h-11 w-full bg-white"
-              >
-                {SALE_PAYMENT_METHODS.map((method) => (
-                  <option key={method} value={method}>
-                    {method}
-                  </option>
-                ))}
-              </SelectField>
+                className="mt-1 h-11 w-full min-w-0 bg-card"
+                defaultValue={paymentMethod}
+                onValueChange={setPaymentMethod}
+              />
             </div>
 
-            <div className="mt-5 overflow-hidden rounded-xl border border-slate-200">
+            <div className="mt-5 overflow-hidden rounded-xl border border-border">
               <Button
                 type="button"
                 variant="ghost"
                 aria-expanded={advancedOpen}
                 onClick={() => setAdvancedOpen((open) => !open)}
-                className="flex h-12 w-full justify-between rounded-none px-3 text-sm font-semibold text-slate-800"
+                className="flex h-12 w-full justify-between rounded-none px-3 text-sm font-semibold text-foreground"
               >
                 Opsi Tambahan & Rincian Kemasan
                 {advancedOpen ? <ChevronUpIcon /> : <ChevronDownIcon />}
@@ -540,7 +568,7 @@ export function NewSaleForm({
               <div
                 className={
                   advancedOpen
-                    ? "space-y-4 border-t border-slate-200 p-3"
+                    ? "space-y-4 border-t border-border p-3"
                     : "hidden"
                 }
               >
@@ -555,7 +583,7 @@ export function NewSaleForm({
                       type="date"
                       required
                       defaultValue={today}
-                      className="mt-1 h-11 bg-white"
+                      className="mt-1 h-11 bg-card"
                     />
                   </div>
                   <div>
@@ -568,7 +596,7 @@ export function NewSaleForm({
                     <Input
                       id="external_order_number"
                       name="external_order_number"
-                      className="mt-1 h-11 bg-white"
+                      className="mt-1 h-11 bg-card"
                     />
                   </div>
                   <div>
@@ -583,7 +611,7 @@ export function NewSaleForm({
                       step="1"
                       value={discountAmount}
                       onChange={(event) => setDiscountAmount(event.target.value)}
-                      className="mt-1 h-11 bg-white"
+                      className="mt-1 h-11 bg-card"
                     />
                   </div>
                   <div>
@@ -593,21 +621,35 @@ export function NewSaleForm({
                     >
                       Biaya Tambahan Pelanggan
                     </Label>
-                    <Input
-                      id="additional_fee_amount"
-                      name="additional_fee_amount"
-                      type="number"
-                      min="0"
-                      step="1"
-                      value={additionalFee}
-                      onChange={(event) => setAdditionalFee(event.target.value)}
-                      className="mt-1 h-11 bg-white"
-                    />
+                    <div className="mt-1 flex gap-2">
+                      <Input
+                        id="additional_fee_amount"
+                        name="additional_fee_amount"
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={additionalFee}
+                        onChange={(event) => setAdditionalFee(event.target.value)}
+                        className="h-11 min-w-0 bg-card"
+                      />
+                      <Input
+                        id="additional_fee_note"
+                        name="additional_fee_note"
+                        type="text"
+                        maxLength={60}
+                        placeholder="Keterangan (mis. Ongkir)"
+                        aria-label="Keterangan biaya tambahan"
+                        className="h-11 min-w-0 bg-card"
+                      />
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Opsional: ongkir, packing ekstra, atau biaya layanan.
+                    </p>
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-foreground">
                     Pemakaian Kemasan
                   </h3>
                   {selectedSize ? (
@@ -615,7 +657,7 @@ export function NewSaleForm({
                       {selectedSize.items.map((item) => (
                         <div
                           key={item.packaging_material_id}
-                          className="rounded-lg border border-slate-200 p-2"
+                          className="rounded-xl border border-border p-2"
                         >
                           <input
                             type="hidden"
@@ -624,10 +666,10 @@ export function NewSaleForm({
                           />
                           <div className="flex items-center justify-between gap-2">
                             <div className="min-w-0">
-                              <p className="break-words text-sm font-medium text-slate-800">
+                              <p className="break-words text-sm font-medium text-foreground">
                                 {item.material_name}
                               </p>
-                              <p className="text-xs text-slate-500">
+                              <p className="text-xs text-muted-foreground">
                                 Standar {formatNumber(item.default_usage_qty, 4)}{" "}
                                 {item.usage_unit_name} · Stok{" "}
                                 {formatNumber(item.stock_qty, 4)}
@@ -649,7 +691,7 @@ export function NewSaleForm({
                               aria-label={`Pemakaian ${item.material_name}`}
                             />
                           </div>
-                          <p className="mt-1 text-right text-xs text-slate-500">
+                          <p className="mt-1 text-right text-xs text-muted-foreground">
                             Estimasi HPP{" "}
                             {formatRupiah(
                               rupiah(
@@ -662,7 +704,7 @@ export function NewSaleForm({
                       ))}
                     </div>
                   ) : (
-                    <p className="mt-2 text-sm text-slate-500">
+                    <p className="mt-2 text-sm text-muted-foreground">
                       Transaksi dapat disimpan tanpa kemasan. Pilih ukuran paket
                       untuk memuat material standar.
                     </p>
@@ -673,12 +715,12 @@ export function NewSaleForm({
                     return (
                       <div
                         key={row.key}
-                        className="mt-2 rounded-lg border border-slate-200 p-2"
+                        className="mt-2 rounded-xl border border-border p-2"
                       >
                         <SelectField
                           name="extra_material_id"
                           defaultValue={row.packaging_material_id}
-                          className="h-10 w-full bg-white"
+                          className="h-10 w-full bg-card"
                           placeholder="Pilih material"
                           onValueChange={(value) =>
                             updateExtraRow(row.key, {
@@ -711,14 +753,14 @@ export function NewSaleForm({
                             className="h-10 w-24"
                             aria-label="Jumlah pemakaian material tambahan"
                           />
-                          <p className="flex-1 text-xs text-slate-500">
+                          <p className="flex-1 text-xs text-muted-foreground">
                             {material
                               ? `Stok ${formatNumber(material.stock_qty, 4)} ${material.usage_unit_name}`
                               : "-"}
                           </p>
                           <Button
                             type="button"
-                            variant="ghost"
+                            variant="destructive"
                             size="icon"
                             aria-label="Hapus material tambahan"
                             onClick={() =>
@@ -726,9 +768,8 @@ export function NewSaleForm({
                                 current.filter((item) => item.key !== row.key),
                               )
                             }
-                            className="text-rose-600"
                           >
-                            <Trash2Icon />
+                            <Trash2Icon className="h-4 w-4" />
                           </Button>
                         </div>
                       </div>
@@ -748,14 +789,14 @@ export function NewSaleForm({
               </div>
             </div>
 
-            <div className="mt-5 rounded-xl bg-teal-50 p-4 ring-1 ring-teal-100">
-              <p className="text-xs font-medium uppercase tracking-wide text-teal-700">
+            <div className="mt-5 rounded-2xl bg-primary p-4 text-primary-foreground shadow-xs">
+              <p className="text-xs font-medium uppercase tracking-wide text-primary-foreground/70">
                 Total Tagihan
               </p>
-              <p className="mt-1 text-3xl font-bold tracking-tight text-teal-900">
+              <p className="mt-1 break-words text-2xl font-bold tracking-tight tabular-nums text-primary-foreground sm:text-3xl">
                 {formatRupiah(totalRevenue)}
               </p>
-              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-teal-700">
+              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-primary-foreground/70">
                 <span>{formatNumber(itemCount, 4)} item</span>
                 <span>Diskon {formatRupiah(headerDiscount)}</span>
                 <span>Tambahan {formatRupiah(fee)}</span>
@@ -764,12 +805,23 @@ export function NewSaleForm({
 
             <Button
               type="submit"
-              disabled={pending || rows.length === 0}
-              className="mt-4 h-12 w-full rounded-xl bg-teal-600 text-base font-semibold text-white hover:bg-teal-700"
+              disabled={submitDisabled}
+              className="mt-4 h-12 w-full text-base font-semibold"
             >
-              {pending ? "Menyimpan..." : "Simpan & Selesaikan Transaksi"}
+              {pending ? (
+                "Menyimpan..."
+              ) : navigating ? (
+                "Mengalihkan..."
+              ) : (
+                <>
+                  <span className="sm:hidden">Simpan Transaksi</span>
+                  <span className="hidden sm:inline">
+                    Simpan & Selesaikan Transaksi
+                  </span>
+                </>
+              )}
             </Button>
-            <p className="mt-2 text-center text-xs text-slate-500">
+            <p className="mt-2 text-center text-xs text-muted-foreground">
               HPP {formatRupiah(totalCogs)} · Laba kotor{" "}
               {formatRupiah(grossProfit)}
               {selectedChannel?.is_marketplace

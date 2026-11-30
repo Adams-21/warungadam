@@ -1,9 +1,9 @@
 import Link from "next/link";
 import {
+  Button,
   EmptyState,
   PageHeading,
   Panel,
-  secondaryButtonClass,
 } from "@/components/ui";
 import { prisma } from "@/lib/prisma";
 import { SupplierReturnResolution } from "@prisma/client";
@@ -82,9 +82,12 @@ export default async function NewSupplierReturnPage() {
         title="Retur Supplier Baru"
         description="Kurangi batch penerimaan asal dan pilih penyelesaian: potong tagihan, pengembalian dana, atau barang pengganti."
         actions={
-          <Link href="/supplier-returns" className={secondaryButtonClass}>
+          <Button
+            render={<Link href="/supplier-returns" />}
+            variant="outline"
+          >
             Kembali ke Daftar Retur Supplier
-          </Link>
+          </Button>
         }
       />
       <Panel title="Formulir Retur Supplier">

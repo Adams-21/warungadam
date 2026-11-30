@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
+import { Trash2Icon } from "lucide-react";
 import {
   ActionMessage,
   Button,
@@ -13,7 +14,6 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { EMPTY_ACTION_STATE } from "@/lib/action-state";
@@ -94,7 +94,7 @@ export function PackagingPurchaseForm({
             type="date"
             required
             defaultValue={today}
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
           />
         </div>
         <div>
@@ -104,26 +104,26 @@ export function PackagingPurchaseForm({
           <Input
             id="packaging_notes"
             name="notes"
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
             placeholder="Opsional"
           />
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-slate-200">
+      <div className="overflow-hidden rounded-xl border border-border">
         <Table>
-          <TableHeader className="bg-slate-50">
-            <TableRow className="hover:bg-teal-50/40">
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Material</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Jumlah Beli</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Satuan Beli</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Harga Satuan</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Konversi</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Subtotal</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Aksi</TableHead>
+          <TableHeader className="bg-muted">
+            <TableRow className="hover:bg-muted/60">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Material</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Jumlah Beli</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Satuan Beli</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Harga Satuan</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Konversi</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Subtotal</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Aksi</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody className="divide-y divide-slate-100">
+          <TableBody className="divide-y divide-border">
             {rows.map((row) => {
               const material = materials.find(
                 (item) => item.id === row.packaging_material_id,
@@ -134,12 +134,12 @@ export function PackagingPurchaseForm({
                 Number.isFinite(qty) && Number.isFinite(price) ? qty * price : 0;
 
               return (
-                <TableRow key={row.key} className="hover:bg-teal-50/40">
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                <TableRow key={row.key} className="hover:bg-muted/60">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     <SelectField
                       name="packaging_material_id"
                       defaultValue={row.packaging_material_id}
-                      className="mt-1 h-10 w-full bg-white"
+                      className="mt-1 h-10 w-full bg-card"
                       placeholder="Pilih material"
                       onValueChange={(value) =>
                         updateRow(row.key, {
@@ -157,7 +157,7 @@ export function PackagingPurchaseForm({
                       ))}
                     </SelectField>
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     <Input
                       name="purchase_qty"
                       type="number"
@@ -168,13 +168,13 @@ export function PackagingPurchaseForm({
                       onChange={(event) =>
                         updateRow(row.key, { purchase_qty: event.target.value })
                       }
-                      className="mt-1 h-10 bg-white"
+                      className="mt-1 h-10 bg-card"
                     />
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     {material?.purchase_unit_name ?? "-"}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     <Input
                       name="unit_price"
                       type="number"
@@ -185,22 +185,24 @@ export function PackagingPurchaseForm({
                       onChange={(event) =>
                         updateRow(row.key, { unit_price: event.target.value })
                       }
-                      className="mt-1 h-10 bg-white"
+                      className="mt-1 h-10 bg-card"
                     />
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     {material
                       ? `${formatNumber(material.conversion_factor, 4)} ${material.usage_unit_name}`
                       : "-"}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{formatRupiah(Math.round(subtotal))}</TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">{formatRupiah(Math.round(subtotal))}</TableCell>
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     <Button
                       type="button"
+                      variant="destructive"
+                      size="icon"
+                      aria-label="Hapus baris"
                       onClick={() => removeRow(row.key)}
-                      className="text-sm font-medium text-rose-700 hover:underline"
                     >
-                      Hapus
+                      <Trash2Icon className="h-4 w-4" />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -212,7 +214,7 @@ export function PackagingPurchaseForm({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Button type="button" onClick={addRow} className={secondaryButtonClass}>
+          <Button type="button" variant="outline" size="sm" onClick={addRow}>
             Tambah Material
           </Button>
           <span className="text-sm font-medium">

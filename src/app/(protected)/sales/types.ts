@@ -20,21 +20,12 @@ export const SALE_SETTLEMENT_STATUSES = [
 
 export const SALE_PAYMENT_STATUS_INPUTS = ["Lunas", "Belum_dibayar"] as const;
 
-export const SALE_PAYMENT_METHODS = [
-  "Tunai",
-  "Transfer Bank (BCA / BRI / Mandiri)",
-  "QRIS",
-  "E-Wallet (GoPay / OVO / DANA)",
-  "Saldo Marketplace",
-] as const;
-
 export type SaleOrderStatusValue = (typeof SALE_ORDER_STATUSES)[number];
 export type SalePaymentStatusValue = (typeof SALE_PAYMENT_STATUSES)[number];
 export type SaleSettlementStatusValue =
   (typeof SALE_SETTLEMENT_STATUSES)[number];
 export type SalePaymentStatusInput =
   (typeof SALE_PAYMENT_STATUS_INPUTS)[number];
-export type SalePaymentMethodValue = (typeof SALE_PAYMENT_METHODS)[number];
 
 const ORDER_STATUS_LABELS: Record<SaleOrderStatusValue, string> = {
   Baru: "Baru",
@@ -184,7 +175,10 @@ export type SaleDetailView = {
   subtotal_amount: number;
   discount_amount: number;
   additional_fee_amount: number;
+  additional_fee_note: string;
   total_amount: number;
+  paid_amount: number;
+  change_amount: number;
   product_cogs: number;
   packaging_cogs: number;
   total_cogs: number;

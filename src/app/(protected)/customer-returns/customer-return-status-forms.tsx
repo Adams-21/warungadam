@@ -41,8 +41,8 @@ export function CustomerReturnStatusForms({
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <form action={claimAction} className="space-y-3 rounded-md border border-slate-200 p-4">
-        <h3 className="text-sm font-semibold text-slate-900">Update Status Klaim</h3>
+      <form action={claimAction} className="space-y-3 rounded-xl border border-border p-4">
+        <h3 className="text-sm font-semibold text-foreground">Update Status Klaim</h3>
         <ActionMessage state={claimState} />
         <input type="hidden" name="id" value={id} />
         <div>
@@ -53,7 +53,7 @@ export function CustomerReturnStatusForms({
             name="status"
             defaultValue={claimStatus}
             id="claim_status"
-            className="mt-1 h-10 w-full bg-white"
+            className="mt-1 h-10 w-full bg-card"
           >
             {claimStatuses.map((status) => (
               <option key={status} value={status}>
@@ -70,15 +70,15 @@ export function CustomerReturnStatusForms({
             id="claim_notes"
             name="notes"
             maxLength={500}
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
             placeholder="Opsional"
           />
         </div>
         <SubmitButton pending={claimPending}>Simpan Status Klaim</SubmitButton>
       </form>
 
-      <form action={fundAction} className="space-y-3 rounded-md border border-slate-200 p-4">
-        <h3 className="text-sm font-semibold text-slate-900">Update Status Dana</h3>
+      <form action={fundAction} className="space-y-3 rounded-xl border border-border p-4">
+        <h3 className="text-sm font-semibold text-foreground">Update Status Dana</h3>
         <ActionMessage state={fundState} />
         <input type="hidden" name="id" value={id} />
         <div>
@@ -89,7 +89,7 @@ export function CustomerReturnStatusForms({
             name="status"
             defaultValue={fundStatus}
             id="fund_status"
-            className="mt-1 h-10 w-full bg-white"
+            className="mt-1 h-10 w-full bg-card"
           >
             {fundStatuses.map((status) => (
               <option key={status} value={status}>
@@ -107,7 +107,7 @@ export function CustomerReturnStatusForms({
             name="paid_date"
             type="date"
             defaultValue={refundPaidDate ?? ""}
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
           />
         </div>
         <div>
@@ -118,7 +118,7 @@ export function CustomerReturnStatusForms({
             id="fund_notes"
             name="notes"
             maxLength={500}
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
             placeholder="Opsional"
           />
         </div>

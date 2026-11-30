@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  Button,
   EmptyState,
   PageHeading,
   Panel,
@@ -11,8 +12,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  primaryButtonClass,
 } from "@/components/ui";
+import { resolvePaymentMethodLabel } from "@/components/shared/payment-method-helpers";
 import { formatNumber, formatRupiah } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { uuidSchema } from "@/lib/schemas";
@@ -152,9 +153,9 @@ export default async function PurchaseDetailPage({
         title={`Pesanan ${purchase.purchase_number}`}
         description="Pantau penerimaan barang, batch FIFO, dan pembayaran supplier."
         actions={
-          <Link href="/purchases" className={primaryButtonClass}>
+          <Button render={<Link href="/purchases" />} variant="default">
             Kembali ke Daftar
-          </Link>
+          </Button>
         }
       />
       <PurchaseTabs active="orders" />
@@ -162,24 +163,24 @@ export default async function PurchaseDetailPage({
       <Panel title="Ringkasan Pesanan">
         <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Supplier
             </dt>
-            <dd className="mt-1 text-sm text-slate-900">{detail.supplier_name}</dd>
+            <dd className="mt-1 text-sm text-foreground">{detail.supplier_name}</dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Tanggal Pesanan
             </dt>
-            <dd className="mt-1 text-sm text-slate-900">
+            <dd className="mt-1 text-sm text-foreground">
               {new Date(detail.purchase_date).toLocaleDateString("id-ID")}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Tipe Pembayaran
             </dt>
-            <dd className="mt-1 text-sm text-slate-900">
+            <dd className="mt-1 text-sm text-foreground">
               {paymentTypeLabel(detail.payment_type)}
               {detail.due_date
                 ? ` · ${new Date(detail.due_date).toLocaleDateString("id-ID")}`
@@ -187,7 +188,7 @@ export default async function PurchaseDetailPage({
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Status
             </dt>
             <dd className="mt-1 flex flex-wrap gap-2">
@@ -200,67 +201,67 @@ export default async function PurchaseDetailPage({
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Total Pesanan
             </dt>
-            <dd className="mt-1 text-sm font-medium text-slate-900">
+            <dd className="mt-1 text-sm font-medium text-foreground">
               {formatRupiah(detail.total_amount)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Sudah Dibayar
             </dt>
-            <dd className="mt-1 text-sm text-slate-900">
+            <dd className="mt-1 text-sm text-foreground">
               {formatRupiah(detail.paid_amount)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Sisa Tagihan
             </dt>
-            <dd className="mt-1 text-sm text-slate-900">
+            <dd className="mt-1 text-sm text-foreground">
               {formatRupiah(detail.remaining_amount)}
             </dd>
           </div>
           {detail.notes ? (
             <div className="sm:col-span-2 lg:col-span-4">
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 Catatan
               </dt>
-              <dd className="mt-1 text-sm text-slate-900">{detail.notes}</dd>
+              <dd className="mt-1 text-sm text-foreground">{detail.notes}</dd>
             </div>
           ) : null}
         </dl>
       </Panel>
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="mt-6 overflow-hidden rounded-xl border border-border bg-card shadow-xs">
         <Table>
-          <TableHeader className="bg-slate-50">
-            <TableRow className="hover:bg-teal-50/40">
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Varian Produk</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Dipesan</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Diterima</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Sisa</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Harga Satuan</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Subtotal</TableHead>
+          <TableHeader className="bg-muted">
+            <TableRow className="hover:bg-muted/60">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Varian Produk</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Dipesan</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Diterima</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Sisa</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Harga Satuan</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Subtotal</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody className="divide-y divide-slate-100">
+          <TableBody className="divide-y divide-border">
             {itemViews.map((item) => (
-              <TableRow key={item.id} className="hover:bg-teal-50/40">
-                <TableCell className="px-3 py-3 align-top text-sm font-medium text-slate-800">{item.variant_label}</TableCell>
-                <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+              <TableRow key={item.id} className="hover:bg-muted/60">
+                <TableCell className="px-3 py-3 align-top text-sm font-medium text-foreground">{item.variant_label}</TableCell>
+                <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                   {formatNumber(item.ordered_qty, 4)} {item.unit_name}
                 </TableCell>
-                <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                   {formatNumber(item.received_qty, 4)} {item.unit_name}
                 </TableCell>
-                <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                   {formatNumber(item.remaining_qty, 4)} {item.unit_name}
                 </TableCell>
-                <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{formatRupiah(item.unit_price)}</TableCell>
-                <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                <TableCell className="px-3 py-3 align-top text-sm text-foreground">{formatRupiah(item.unit_price)}</TableCell>
+                <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                   {formatRupiah(Math.round(item.subtotal))}
                 </TableCell>
               </TableRow>
@@ -305,15 +306,15 @@ export default async function PurchaseDetailPage({
               {goodsReceiptViews.map((receipt) => (
                 <div
                   key={receipt.id}
-                  className="rounded-lg border border-slate-200 p-3"
+                  className="rounded-xl border border-border p-3"
                 >
-                  <p className="text-sm font-medium text-slate-900">
+                  <p className="text-sm font-medium text-foreground">
                     {receipt.receipt_number}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {new Date(receipt.received_at).toLocaleString("id-ID")}
                   </p>
-                  <ul className="mt-2 space-y-1 text-sm text-slate-700">
+                  <ul className="mt-2 space-y-1 text-sm text-foreground">
                     {receipt.items.map((item, index) => (
                       <li key={`${receipt.id}-${index}`}>
                         {item.variant_label}: {formatNumber(item.qty, 4)}{" "}
@@ -322,7 +323,7 @@ export default async function PurchaseDetailPage({
                     ))}
                   </ul>
                   {receipt.notes ? (
-                    <p className="mt-2 text-xs text-slate-500">{receipt.notes}</p>
+                    <p className="mt-2 text-xs text-muted-foreground">{receipt.notes}</p>
                   ) : null}
                 </div>
               ))}
@@ -338,15 +339,15 @@ export default async function PurchaseDetailPage({
               {supplierPaymentViews.map((payment) => (
                 <div
                   key={payment.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-3"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3"
                 >
                   <div>
-                    <p className="text-sm font-medium text-slate-900">
+                    <p className="text-sm font-medium text-foreground">
                       {formatRupiah(payment.amount)}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {new Date(payment.payment_date).toLocaleDateString("id-ID")} ·{" "}
-                      {payment.payment_method}
+                      {resolvePaymentMethodLabel(payment.payment_method)}
                       {payment.is_void ? " · Dibatalkan" : ""}
                     </p>
                   </div>

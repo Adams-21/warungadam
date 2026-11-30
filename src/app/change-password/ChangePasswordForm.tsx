@@ -66,7 +66,7 @@ export function ChangePasswordForm() {
       <div>
         <Label
           htmlFor="currentPassword"
-          className="block text-sm font-medium text-slate-800"
+          className="block text-sm font-medium text-foreground"
         >
           Password saat ini
         </Label>
@@ -78,13 +78,13 @@ export function ChangePasswordForm() {
           required
           value={fields.currentPassword}
           onChange={(event) => update("currentPassword", event.target.value)}
-          className="mt-1 h-10 bg-white"
+          className="mt-1 h-10 bg-card"
         />
       </div>
       <div>
         <Label
           htmlFor="newPassword"
-          className="block text-sm font-medium text-slate-800"
+          className="block text-sm font-medium text-foreground"
         >
           Password baru
         </Label>
@@ -98,13 +98,13 @@ export function ChangePasswordForm() {
           maxLength={128}
           value={fields.newPassword}
           onChange={(event) => update("newPassword", event.target.value)}
-          className="mt-1 h-10 bg-white"
+          className="mt-1 h-10 bg-card"
         />
       </div>
       <div>
         <Label
           htmlFor="confirmPassword"
-          className="block text-sm font-medium text-slate-800"
+          className="block text-sm font-medium text-foreground"
         >
           Konfirmasi password baru
         </Label>
@@ -117,23 +117,25 @@ export function ChangePasswordForm() {
           maxLength={128}
           value={fields.confirmPassword}
           onChange={(event) => update("confirmPassword", event.target.value)}
-          className="mt-1 h-10 bg-white"
+          className="mt-1 h-10 bg-card"
         />
       </div>
       {error ? (
-        <p className="text-sm text-rose-600" role="alert">
+        <p className="text-sm text-foreground" role="alert">
           {error}
         </p>
       ) : null}
       {success ? (
-        <p className="text-sm text-green-700" role="status">
+        <p className="text-sm text-foreground" role="status">
           {success}
         </p>
       ) : null}
       <Button
         type="submit"
+        variant="default"
+        size="lg"
         disabled={pending}
-        className="w-full rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-60"
+        className="w-full"
       >
         {pending ? "Memproses..." : "Simpan Password"}
       </Button>

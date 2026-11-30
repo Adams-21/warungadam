@@ -1,14 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   ActionMessage,
   Input,
   Label,
   SubmitButton,
-  secondaryButtonClass,
 } from "@/components/ui";
-import { EMPTY_ACTION_STATE } from "@/lib/action-state";
+import { PaymentMethodSelector } from "@/components/shared/payment-method-selector";
+import { validatePaymentMethodValue } from "@/components/shared/payment-method-helpers";
+import { EMPTY_ACTION_STATE, type ActionState } from "@/lib/action-state";
 import { formatRupiah } from "@/lib/format";
 import {
   recordSupplierPaymentAction,
@@ -24,8 +25,13 @@ export function SupplierPaymentForm({
   remainingAmount: number;
   today: string;
 }) {
+  const [paymentMethod, setPaymentMethod] = useState("Tunai");
   const [state, formAction, pending] = useActionState(
-    recordSupplierPaymentAction,
+    async (prevState: ActionState, formData: FormData): Promise<ActionState> => {
+      const error = validatePaymentMethodValue(formData.get("payment_method"));
+      if (error) return { error };
+      return recordSupplierPaymentAction(prevState, formData);
+    },
     EMPTY_ACTION_STATE,
   );
 
@@ -42,7 +48,7 @@ export function SupplierPaymentForm({
           type="date"
           required
           defaultValue={today}
-          className="mt-1 h-10 bg-white"
+          className="mt-1 h-10 bg-card"
         />
       </div>
       <div>
@@ -58,27 +64,24 @@ export function SupplierPaymentForm({
           step="1"
           required
           placeholder={String(remainingAmount)}
-          className="mt-1 h-10 bg-white"
+          className="mt-1 h-10 bg-card"
         />
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-muted-foreground">
           Maksimal {formatRupiah(remainingAmount)}
         </p>
       </div>
-      <div>
-        <Label htmlFor="payment_method" className="text-sm font-medium">
-          Metode pembayaran
-        </Label>
-        <Input
-          id="payment_method"
-          name="payment_method"
-          required
-          maxLength={100}
-          placeholder="Contoh: Transfer BCA"
-          className="mt-1 h-10 bg-white"
-        />
-      </div>
+      <PaymentMethodSelector
+        id="payment_method"
+        defaultValue={paymentMethod}
+        onValueChange={setPaymentMethod}
+      />
       <ActionMessage state={state} />
-      <SubmitButton pending={pending}>Simpan Pembayaran</SubmitButton>
+      <SubmitButton
+        pending={pending}
+        disabled={Boolean(validatePaymentMethodValue(paymentMethod))}
+      >
+        Simpan Pembayaran
+      </SubmitButton>
     </form>
   );
 }
@@ -104,9 +107,9 @@ export function VoidSupplierPaymentForm({
         required
         maxLength={500}
         placeholder="Alasan pembatalan pembayaran"
-        className="h-8 bg-white"
+        className="h-8 bg-card"
       />
-      <SubmitButton pending={pending} className={secondaryButtonClass}>
+      <SubmitButton pending={pending} variant="destructive" size="sm">
         Batalkan Pembayaran
       </SubmitButton>
       <ActionMessage state={state} />

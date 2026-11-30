@@ -7,7 +7,6 @@ import {
   Label,
   SubmitButton,
   inputClass,
-  secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { EMPTY_ACTION_STATE } from "@/lib/action-state";
@@ -95,7 +94,7 @@ export function NewSupplierReturnForm({
             name="purchase_id"
             defaultValue={purchaseId}
             id="purchase_id"
-            className="mt-1 h-10 w-full bg-white"
+            className="mt-1 h-10 w-full bg-card"
             onValueChange={(value) => handlePurchaseChange(value)}
             placeholder="Pilih pembelian"
           >
@@ -107,7 +106,7 @@ export function NewSupplierReturnForm({
             ))}
           </SelectField>
           {selectedPurchase ? (
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-muted-foreground">
               Sisa tagihan {formatRupiah(selectedPurchase.remaining_amount)}
             </p>
           ) : null}
@@ -122,7 +121,7 @@ export function NewSupplierReturnForm({
             type="date"
             required
             defaultValue={todayInput()}
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
           />
         </div>
       </div>
@@ -136,7 +135,7 @@ export function NewSupplierReturnForm({
             name="resolution_type"
             defaultValue={resolutionType}
             id="resolution_type"
-            className="mt-1 h-10 w-full bg-white"
+            className="mt-1 h-10 w-full bg-card"
             onValueChange={(value) => setResolutionType(value)}
           >
             {resolutions.map((resolution) => (
@@ -155,9 +154,9 @@ export function NewSupplierReturnForm({
             name="settlement_date"
             type="date"
             required={resolutionType === "PENGEMBALIAN_UANG" && calculatedAmount > 0}
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
           />
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-muted-foreground">
             Wajib untuk pengembalian uang; opsional untuk potongan tagihan.
           </p>
         </div>
@@ -179,9 +178,9 @@ export function NewSupplierReturnForm({
       </div>
 
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-slate-800">Barang Diretur</h3>
+        <h3 className="text-sm font-semibold text-foreground">Barang Diretur</h3>
         {rows.length === 0 ? (
-          <p className="rounded-md border border-dashed border-slate-300 p-4 text-sm text-slate-500">
+          <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
             Pilih pembelian asal untuk menampilkan barang yang dapat diretur.
           </p>
         ) : (
@@ -189,19 +188,19 @@ export function NewSupplierReturnForm({
             {rows.map((row, index) => (
               <div
                 key={row.key}
-                className="grid gap-3 rounded-md border border-slate-200 p-3 md:grid-cols-[2fr_1fr_1fr]"
+                className="grid gap-3 rounded-xl border border-border p-3 md:grid-cols-[2fr_1fr_1fr]"
               >
                 <div>
-                  <p className="text-sm font-medium text-slate-900">{row.label}</p>
+                  <p className="text-sm font-medium text-foreground">{row.label}</p>
                   <input type="hidden" name="goods_receipt_item_id" value={row.goods_receipt_item_id} />
                   <input type="hidden" name="batch_id" value={row.batch_id} />
                   <input type="hidden" name="variant_id" value={row.variant_id} />
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted-foreground">
                     Maks. {formatNumber(row.max_qty)} · Harga {formatRupiah(row.unit_price)}
                   </p>
                 </div>
                 <div>
-                  <Label htmlFor={`qty-${index}`} className="text-xs font-medium text-slate-600">
+                  <Label htmlFor={`qty-${index}`} className="text-xs font-medium text-muted-foreground">
                     Jumlah
                   </Label>
                   <Input
@@ -213,11 +212,11 @@ export function NewSupplierReturnForm({
                     max={row.max_qty}
                     value={row.qty}
                     onChange={(event) => updateRow(row.key, event.target.value)}
-                    className="mt-1 h-10 bg-white"
+                    className="mt-1 h-10 bg-card"
                   />
                 </div>
                 <div>
-                  <Label htmlFor={`unit-price-${index}`} className="text-xs font-medium text-slate-600">
+                  <Label htmlFor={`unit-price-${index}`} className="text-xs font-medium text-muted-foreground">
                     Harga Satuan
                   </Label>
                   <Input
@@ -228,7 +227,7 @@ export function NewSupplierReturnForm({
                     step="1"
                     value={row.unit_price}
                     readOnly
-                    className="mt-1 h-10 bg-white"
+                    className="mt-1 h-10 bg-card"
                   />
                 </div>
               </div>
@@ -237,13 +236,13 @@ export function NewSupplierReturnForm({
         )}
       </div>
 
-      <div className="grid gap-4 rounded-md bg-slate-50 p-4 md:grid-cols-2">
+      <div className="grid gap-4 rounded-xl bg-muted p-4 md:grid-cols-2">
         <div>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted-foreground">
             Nilai otomatis:{" "}
-            <strong className="text-slate-900">{formatRupiah(calculatedAmount)}</strong>
+            <strong className="text-foreground">{formatRupiah(calculatedAmount)}</strong>
           </p>
-          <p className="text-xs text-slate-500">Boleh disesuaikan sebelum disimpan.</p>
+          <p className="text-xs text-muted-foreground">Boleh disesuaikan sebelum disimpan.</p>
         </div>
         <div>
           <Label htmlFor="return_amount" className="text-sm font-medium">
@@ -258,12 +257,12 @@ export function NewSupplierReturnForm({
             value={returnAmount}
             onChange={(event) => setReturnAmount(event.target.value)}
             placeholder={String(calculatedAmount)}
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
           />
         </div>
       </div>
 
-      <p className="text-sm text-slate-700">
+      <p className="text-sm text-foreground">
         Total final: <strong>{formatRupiah(finalAmount)}</strong>
       </p>
 
@@ -271,8 +270,9 @@ export function NewSupplierReturnForm({
         <SubmitButton pending={pending}>Simpan Retur Supplier</SubmitButton>
         <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={() => setReturnAmount(String(calculatedAmount))}
-          className={secondaryButtonClass}
         >
           Pakai Nilai Otomatis
         </Button>

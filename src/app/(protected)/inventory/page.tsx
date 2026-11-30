@@ -12,7 +12,6 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  primaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { formatNumber, formatRupiah } from "@/lib/format";
@@ -316,10 +315,10 @@ export default async function InventoryPage({
         {summaryCards.map((card) => (
           <Card
             key={card.label}
-            className="border-slate-200/80 bg-white p-5 shadow-sm"
+            className="border-border bg-card p-5 shadow-xs"
           >
-            <p className="text-sm text-slate-600">{card.label}</p>
-            <p className="mt-2 text-lg font-semibold tabular-nums text-slate-900">
+            <p className="text-sm text-muted-foreground">{card.label}</p>
+            <p className="mt-2 text-lg font-semibold tabular-nums text-foreground">
               {card.label === "Varian Stok Menipis"
                 ? card.value.toString()
                 : formatRupiah(Number(card.value))}
@@ -336,17 +335,17 @@ export default async function InventoryPage({
           >
             <Table>
                 <TableHeader>
-                  <TableRow className="hover:bg-teal-50/40">
-                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Varian</TableHead>
-                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Stok</TableHead>
-                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Stok Rusak</TableHead>
-                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Batch Aktif (FIFO)</TableHead>
+                  <TableRow className="hover:bg-muted/60">
+                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Varian</TableHead>
+                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Stok</TableHead>
+                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Stok Rusak</TableHead>
+                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Batch Aktif (FIFO)</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody className="divide-y divide-slate-100">
+                <TableBody className="divide-y divide-border">
                   {productViews.map((variant) => (
-                    <TableRow key={variant.id} className="hover:bg-teal-50/40">
-                      <TableCell className="px-3 py-3 align-top text-sm font-medium text-slate-800">
+                    <TableRow key={variant.id} className="hover:bg-muted/60">
+                      <TableCell className="px-3 py-3 align-top text-sm font-medium text-foreground">
                         {variant.product_name} — {variant.variant_name}
                         {variant.is_low ? (
                           <div className="mt-1">
@@ -356,19 +355,19 @@ export default async function InventoryPage({
                           </div>
                         ) : null}
                       </TableCell>
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                         {formatNumber(variant.stock_qty)} {variant.unit_name}
                       </TableCell>
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                         {formatNumber(variant.damaged_stock_qty)}
                       </TableCell>
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                         {variant.batches.length === 0 ? (
-                          <span className="text-slate-400">Tidak ada batch aktif</span>
+                          <span className="text-muted-foreground">Tidak ada batch aktif</span>
                         ) : (
                           <ul className="space-y-1">
                             {variant.batches.map((batch) => (
-                              <li key={batch.id} className="text-xs text-slate-600">
+                              <li key={batch.id} className="text-xs text-muted-foreground">
                                 {batch.received_at} · {batch.source_type} ·{" "}
                                 {formatNumber(batch.remaining_qty)} ×{" "}
                                 {formatRupiah(batch.unit_cost)} ={" "}
@@ -381,8 +380,8 @@ export default async function InventoryPage({
                     </TableRow>
                   ))}
                   {productViews.length === 0 ? (
-                    <TableRow className="hover:bg-teal-50/40">
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800" colSpan={4}>
+                    <TableRow className="hover:bg-muted/60">
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground" colSpan={4}>
                         <EmptyState
                           compact
                           title="Belum ada varian produk"
@@ -404,17 +403,17 @@ export default async function InventoryPage({
           >
             <Table>
                 <TableHeader>
-                  <TableRow className="hover:bg-teal-50/40">
-                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Kemasan</TableHead>
-                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Stok</TableHead>
-                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Rata-rata HPP</TableHead>
-                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Nilai Aset</TableHead>
+                  <TableRow className="hover:bg-muted/60">
+                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Kemasan</TableHead>
+                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Stok</TableHead>
+                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Rata-rata HPP</TableHead>
+                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Nilai Aset</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody className="divide-y divide-slate-100">
+                <TableBody className="divide-y divide-border">
                   {packagingViews.map((material) => (
-                    <TableRow key={material.id} className="hover:bg-teal-50/40">
-                      <TableCell className="px-3 py-3 align-top text-sm font-medium text-slate-800">
+                    <TableRow key={material.id} className="hover:bg-muted/60">
+                      <TableCell className="px-3 py-3 align-top text-sm font-medium text-foreground">
                         {material.name}
                         {material.is_low ? (
                           <div className="mt-1">
@@ -424,20 +423,20 @@ export default async function InventoryPage({
                           </div>
                         ) : null}
                       </TableCell>
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                         {formatNumber(material.stock_qty)} {material.unit_name}
                       </TableCell>
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                         {formatRupiah(Math.round(material.average_unit_cost))}
                       </TableCell>
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                         {formatRupiah(material.asset_value)}
                       </TableCell>
                     </TableRow>
                   ))}
                   {packagingViews.length === 0 ? (
-                    <TableRow className="hover:bg-teal-50/40">
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800" colSpan={4}>
+                    <TableRow className="hover:bg-muted/60">
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground" colSpan={4}>
                         <EmptyState compact title="Belum ada kemasan" />
                       </TableCell>
                     </TableRow>
@@ -459,7 +458,7 @@ export default async function InventoryPage({
               <SelectField
                 name="item_type"
                 defaultValue={itemType}
-                className="mt-1 h-10 w-full bg-white"
+                className="mt-1 h-10 w-full bg-card"
               >
                 <option value="product">Produk</option>
                 <option value="packaging">Kemasan</option>
@@ -467,7 +466,7 @@ export default async function InventoryPage({
               <SelectField
                 name="item_id"
                 defaultValue={itemId}
-                className="mt-1 h-10 w-full bg-white"
+                className="mt-1 h-10 w-full bg-card"
               >
                 <option value="">Semua item</option>
                 {itemType === "product"
@@ -485,7 +484,7 @@ export default async function InventoryPage({
               <SelectField
                 name="group"
                 defaultValue={group}
-                className="mt-1 h-10 w-full bg-white"
+                className="mt-1 h-10 w-full bg-card"
               >
                 <option value="ALL">Semua tipe</option>
                 <option value="IN">IN</option>
@@ -497,7 +496,7 @@ export default async function InventoryPage({
                 to={toInputDate(toDate)}
               />
               <div className="flex items-end md:col-span-5">
-                <Button type="submit" className={primaryButtonClass}>
+                <Button type="submit" variant="outline" size="sm">
                   Filter
                 </Button>
               </div>
@@ -505,42 +504,42 @@ export default async function InventoryPage({
 
             <Table>
                 <TableHeader>
-                  <TableRow className="hover:bg-teal-50/40">
-                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Tanggal</TableHead>
-                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Item</TableHead>
-                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Tipe</TableHead>
-                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Kelompok</TableHead>
-                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Perubahan</TableHead>
-                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Saldo</TableHead>
-                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Referensi</TableHead>
+                  <TableRow className="hover:bg-muted/60">
+                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Tanggal</TableHead>
+                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Item</TableHead>
+                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Tipe</TableHead>
+                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Kelompok</TableHead>
+                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Perubahan</TableHead>
+                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Saldo</TableHead>
+                    <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Referensi</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody className="divide-y divide-slate-100">
+                <TableBody className="divide-y divide-border">
                   {mutationViews.map((mutation) => (
-                    <TableRow key={`${mutation.item_type}-${mutation.id}`} className="hover:bg-teal-50/40">
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{mutation.date}</TableCell>
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{mutation.item_name}</TableCell>
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{mutation.movement_type}</TableCell>
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{mutation.group}</TableCell>
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                    <TableRow key={`${mutation.item_type}-${mutation.id}`} className="hover:bg-muted/60">
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">{mutation.date}</TableCell>
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">{mutation.item_name}</TableCell>
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">{mutation.movement_type}</TableCell>
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">{mutation.group}</TableCell>
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                         {formatNumber(mutation.qty_change, 4)}
                       </TableCell>
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                         {mutation.balance_after === null
                           ? "-"
                           : formatNumber(mutation.balance_after, 4)}
                       </TableCell>
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                         <p>{mutation.reference_number}</p>
                         {mutation.notes ? (
-                          <p className="text-xs text-slate-500">{mutation.notes}</p>
+                          <p className="text-xs text-muted-foreground">{mutation.notes}</p>
                         ) : null}
                       </TableCell>
                     </TableRow>
                   ))}
                   {mutationViews.length === 0 ? (
-                    <TableRow className="hover:bg-teal-50/40">
-                      <TableCell className="px-3 py-3 align-top text-sm text-slate-800" colSpan={7}>
+                    <TableRow className="hover:bg-muted/60">
+                      <TableCell className="px-3 py-3 align-top text-sm text-foreground" colSpan={7}>
                         <EmptyState
                           compact
                           title="Tidak ada mutasi"

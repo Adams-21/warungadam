@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Input, Label, secondaryButtonClass } from "@/components/ui";
+import { Button, Input, Label } from "@/components/ui";
 import {
   resolveDateRangePreset,
   toDateInputValue,
@@ -49,7 +49,7 @@ export function DateRangeFields({
     <div ref={wrapperRef} className={`space-y-3 ${className}`}>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <Label htmlFor={fromName} className="text-sm font-medium text-slate-700">
+          <Label htmlFor={fromName} className="text-sm font-medium text-foreground">
             {fromLabel}
           </Label>
           <Input
@@ -57,11 +57,11 @@ export function DateRangeFields({
             name={fromName}
             type="date"
             defaultValue={from}
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
           />
         </div>
         <div>
-          <Label htmlFor={toName} className="text-sm font-medium text-slate-700">
+          <Label htmlFor={toName} className="text-sm font-medium text-foreground">
             {toLabel}
           </Label>
           <Input
@@ -69,7 +69,7 @@ export function DateRangeFields({
             name={toName}
             type="date"
             defaultValue={to}
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
           />
         </div>
       </div>
@@ -80,13 +80,14 @@ export function DateRangeFields({
               key={item.preset}
               type="button"
               variant="outline"
+              size="sm"
               onClick={() => applyPreset(item.preset)}
-              className={`${secondaryButtonClass} h-9 text-xs sm:text-sm`}
+              className="text-xs sm:text-sm"
             >
               {item.label}
             </Button>
           ))}
-          <span className="self-center text-xs text-slate-500">
+          <span className="self-center text-xs text-muted-foreground">
             Pintasan: {toDateInputValue(new Date())}
           </span>
         </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import {
   Button,
   DateRangeFields,
@@ -13,8 +14,6 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  primaryButtonClass,
-  secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { formatRupiah } from "@/lib/format";
@@ -97,12 +96,15 @@ export default async function PurchasesPage({
         description="Kelola pesanan pembelian produk, penerimaan barang, dan pembayaran supplier."
         actions={
           <>
-            <Link href="/purchases/new" className={primaryButtonClass}>
+            <Button render={<Link href="/purchases/new" />} variant="default">
               Buat Pesanan Pembelian
-            </Link>
-            <Link href="/purchases/packaging" className={secondaryButtonClass}>
+            </Button>
+            <Button
+              render={<Link href="/purchases/packaging" />}
+              variant="outline"
+            >
               Catat Pembelian Kemasan
-            </Link>
+            </Button>
           </>
         }
       />
@@ -118,7 +120,7 @@ export default async function PurchasesPage({
               name="status"
               defaultValue={status}
               id="status"
-              className="mt-1 h-10 w-full bg-white"
+              className="mt-1 h-10 w-full bg-card"
             >
               <option value="">Semua status</option>
               {PURCHASE_STATUSES.map((value) => (
@@ -136,7 +138,7 @@ export default async function PurchasesPage({
               name="supplier_id"
               defaultValue={supplierRaw}
               id="supplier_id"
-              className="mt-1 h-10 w-full bg-white"
+              className="mt-1 h-10 w-full bg-card"
             >
               <option value="">Semua supplier</option>
               {supplierViews.map((supplier) => (
@@ -154,7 +156,7 @@ export default async function PurchasesPage({
               name="payment_status"
               defaultValue={paymentStatus}
               id="payment_status"
-              className="mt-1 h-10 w-full bg-white"
+              className="mt-1 h-10 w-full bg-card"
             >
               <option value="">Semua pembayaran</option>
               {PAYMENT_STATUSES.map((value) => (
@@ -166,48 +168,48 @@ export default async function PurchasesPage({
           </div>
           <DateRangeFields from={dateFrom} to={dateTo} />
           <div className="flex items-end">
-            <Button type="submit" className={secondaryButtonClass}>
+            <Button type="submit" variant="outline" size="sm">
               Terapkan Filter
             </Button>
           </div>
         </form>
       </Panel>
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="mt-6 overflow-hidden rounded-xl border border-border bg-card shadow-xs">
         <Table>
-          <TableHeader className="bg-slate-50">
-            <TableRow className="hover:bg-teal-50/40">
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <TableHeader className="bg-muted">
+            <TableRow className="hover:bg-muted/60">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Nomor PO
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Supplier
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Tanggal
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Total
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Status Penerimaan
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Status Pembayaran
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Item
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Aksi
               </TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody className="divide-y divide-slate-100">
+          <TableBody className="divide-y divide-border">
             {purchaseViews.length === 0 ? (
-              <TableRow className="hover:bg-teal-50/40">
+              <TableRow className="hover:bg-muted/60">
                 <TableCell
-                  className="px-3 py-3 align-top text-sm text-slate-800"
+                  className="px-3 py-3 align-top text-sm text-foreground"
                   colSpan={8}
                 >
                   <EmptyState
@@ -219,39 +221,41 @@ export default async function PurchasesPage({
               </TableRow>
             ) : (
               purchaseViews.map((purchase) => (
-                <TableRow key={purchase.id} className="hover:bg-teal-50/40">
-                  <TableCell className="px-3 py-3 align-top text-sm font-medium text-slate-800">
+                <TableRow key={purchase.id} className="hover:bg-muted/60">
+                  <TableCell className="px-3 py-3 align-top text-sm font-medium text-foreground">
                     {purchase.purchase_number}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     {purchase.supplier_name}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     {new Date(purchase.purchase_date).toLocaleDateString("id-ID")}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     {formatRupiah(purchase.total_amount)}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     <StatusBadge status={purchase.status}>
                       {purchaseStatusLabel(purchase.status)}
                     </StatusBadge>
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     <StatusBadge status={purchase.payment_status}>
                       {paymentStatusLabel(purchase.payment_status)}
                     </StatusBadge>
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     {purchase.item_count}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
-                    <Link
-                      href={`/purchases/${purchase.id}`}
-                      className="font-medium text-slate-900 underline"
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
+                    <Button
+                      render={<Link href={`/purchases/${purchase.id}`} />}
+                      variant="outline"
+                      size="sm"
                     >
+                      <ChevronRight className="h-4 w-4" />
                       Detail
-                    </Link>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))

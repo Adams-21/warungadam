@@ -1,9 +1,9 @@
 import Link from "next/link";
 import {
+  Button,
   EmptyState,
   PageHeading,
   Panel,
-  secondaryButtonClass,
 } from "@/components/ui";
 import { prisma } from "@/lib/prisma";
 import { NewCustomerReturnForm } from "./new-customer-return-form";
@@ -122,9 +122,12 @@ export default async function NewCustomerReturnPage() {
         title="Retur Pelanggan Baru"
         description="Barang layak jual kembali ke batch asal secara LIFO, sedangkan barang rusak masuk stok rusak."
         actions={
-          <Link href="/customer-returns" className={secondaryButtonClass}>
+          <Button
+            render={<Link href="/customer-returns" />}
+            variant="outline"
+          >
             Kembali ke Daftar Retur
-          </Link>
+          </Button>
         }
       />
       <Panel title="Formulir Retur">

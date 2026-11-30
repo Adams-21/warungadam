@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import {
   Badge,
   Button,
@@ -15,8 +16,6 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  primaryButtonClass,
-  secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { formatRupiah } from "@/lib/format";
@@ -152,34 +151,34 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
         title="Penjualan"
         description="Catat transaksi offline dan marketplace, pantau stok yang terpotong, serta lihat HPP dan laba kotor."
         actions={
-          <Link href="/sales/new" className={primaryButtonClass}>
+          <Button render={<Link href="/sales/new" />} variant="default">
             Catat Penjualan
-          </Link>
+          </Button>
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Panel title="Jumlah Transaksi">
-          <p className="text-2xl font-semibold text-slate-900">
+          <p className="text-2xl font-semibold text-foreground">
             {saleViews.length}
           </p>
         </Panel>
         <Panel title="Penjualan Bruto">
-          <p className="text-xl font-semibold text-slate-900">
+          <p className="text-xl font-semibold text-foreground">
             {formatRupiah(Number(totalRevenue))}
           </p>
         </Panel>
         <Panel title="Total HPP">
-          <p className="text-xl font-semibold text-slate-900">
+          <p className="text-xl font-semibold text-foreground">
             {formatRupiah(Number(totalCogs))}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-muted-foreground">
             Produk {formatRupiah(Number(totalProductCogs))} · Kemasan{" "}
             {formatRupiah(Number(totalPackagingCogs))}
           </p>
         </Panel>
         <Panel title="Laba Kotor">
-          <p className="text-xl font-semibold text-slate-900">
+          <p className="text-xl font-semibold text-foreground">
             {formatRupiah(Number(totalRevenue - totalCogs))}
           </p>
         </Panel>
@@ -200,7 +199,7 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
                 name="q"
                 defaultValue={search}
                 placeholder="No. transaksi / resi"
-                className="mt-1 h-10 bg-white"
+                className="mt-1 h-10 bg-card"
               />
             </div>
             <div>
@@ -211,7 +210,7 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
                 name="sales_channel_id"
                 defaultValue={channelRaw}
                 id="sales_channel_id"
-                className="mt-1 h-10 w-full bg-white"
+                className="mt-1 h-10 w-full bg-card"
               >
                 <option value="">Semua kanal</option>
                 {channels.map((channel) => (
@@ -229,7 +228,7 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
                 name="status"
                 defaultValue={status}
                 id="status"
-                className="mt-1 h-10 w-full bg-white"
+                className="mt-1 h-10 w-full bg-card"
               >
                 <option value="">Semua status</option>
                 {SALE_ORDER_STATUSES.map((value) => (
@@ -241,7 +240,7 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
             </div>
             <DateRangeFields from={dateFrom} to={dateTo} />
             <div className="flex items-end">
-              <Button type="submit" className={secondaryButtonClass}>
+              <Button type="submit" variant="outline" size="sm">
                 Filter
               </Button>
             </div>
@@ -249,44 +248,44 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
         </Panel>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="mt-6 overflow-hidden rounded-xl border border-border bg-card shadow-xs">
         <Table>
-          <TableHeader className="bg-slate-50">
-            <TableRow className="hover:bg-teal-50/40">
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <TableHeader className="bg-muted">
+            <TableRow className="hover:bg-muted/60">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 No. Transaksi
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Tanggal
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Kanal
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Total
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 HPP Produk
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 HPP Kemasan
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Laba Kotor
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Status
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Aksi
               </TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody className="divide-y divide-slate-100">
+          <TableBody className="divide-y divide-border">
             {saleViews.length === 0 ? (
-              <TableRow className="hover:bg-teal-50/40">
+              <TableRow className="hover:bg-muted/60">
                 <TableCell
-                  className="px-3 py-3 align-top text-sm text-slate-800"
+                  className="px-3 py-3 align-top text-sm text-foreground"
                   colSpan={9}
                 >
                   <EmptyState
@@ -298,41 +297,41 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
               </TableRow>
             ) : (
               saleViews.map((sale) => (
-                <TableRow key={sale.id} className="hover:bg-teal-50/40">
-                  <TableCell className="px-3 py-3 align-top text-sm font-medium text-slate-800">
+                <TableRow key={sale.id} className="hover:bg-muted/60">
+                  <TableCell className="px-3 py-3 align-top text-sm font-medium text-foreground">
                     {sale.transaction_number}
                     {sale.external_order_number ? (
-                      <span className="mt-1 block text-xs text-slate-500">
+                      <span className="mt-1 block text-xs text-muted-foreground">
                         {sale.external_order_number}
                       </span>
                     ) : null}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     {new Date(sale.transaction_date).toLocaleDateString("id-ID")}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
-                    <Badge className="border-teal-200 bg-teal-50 text-teal-700">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
+                    <Badge className="border-border bg-muted text-foreground">
                       {sale.channel_name}
                     </Badge>
                     {sale.package_size_name ? (
-                      <span className="mt-1 block text-xs text-slate-500">
+                      <span className="mt-1 block text-xs text-muted-foreground">
                         Paket {sale.package_size_name}
                       </span>
                     ) : null}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     {formatRupiah(sale.total_amount)}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     {formatRupiah(sale.product_cogs)}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     {formatRupiah(sale.packaging_cogs)}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     {formatRupiah(sale.gross_profit)}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     <div className="flex flex-wrap gap-1">
                       <StatusBadge status={sale.order_status}>
                         {saleOrderStatusLabel(sale.order_status)}
@@ -345,14 +344,16 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
                       </StatusBadge>
                     </div>
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Link
-                        href={`/sales/${sale.id}`}
-                        className="font-medium text-slate-900 underline"
+                      <Button
+                        render={<Link href={`/sales/${sale.id}`} />}
+                        variant="outline"
+                        size="sm"
                       >
+                        <ChevronRight className="h-4 w-4" />
                         Detail
-                      </Link>
+                      </Button>
                       {sale.order_status === "Selesai" &&
                       sale.is_stock_deducted ? (
                         <VoidSaleButton saleId={sale.id} compact />

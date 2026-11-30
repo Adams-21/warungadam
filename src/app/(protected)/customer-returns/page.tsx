@@ -3,6 +3,7 @@ import {
   ReturnFundStatus,
 } from "@prisma/client";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import {
   Button,
   DateRangeFields,
@@ -18,7 +19,6 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  primaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { buildDateBounds } from "@/lib/date-range";
@@ -107,18 +107,21 @@ export default async function CustomerReturnsPage({
         title="Retur Pelanggan"
         description="Kelola barang kembali dari pelanggan, pemulihan stok, dan pengembalian dana."
         actions={
-          <Link href="/customer-returns/new" className={primaryButtonClass}>
+          <Button
+            render={<Link href="/customer-returns/new" />}
+            variant="default"
+          >
             Catat Retur Baru
-          </Link>
+          </Button>
         }
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
         <Panel title="Jumlah Retur">
-          <p className="text-2xl font-semibold text-slate-900">{views.length}</p>
+          <p className="text-2xl font-semibold text-foreground">{views.length}</p>
         </Panel>
         <Panel title="Total Dana Retur">
-          <p className="text-2xl font-semibold text-slate-900">
+          <p className="text-2xl font-semibold text-foreground">
             {formatRupiah(totalRefund)}
           </p>
         </Panel>
@@ -135,7 +138,7 @@ export default async function CustomerReturnsPage({
               name="q"
               defaultValue={query}
               placeholder="Cari nomor retur"
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
             />
           </div>
           <div>
@@ -146,7 +149,7 @@ export default async function CustomerReturnsPage({
               name="claim_status"
               defaultValue={claimStatus ?? ""}
               id="claim_status"
-              className="mt-1 h-10 w-full bg-white"
+              className="mt-1 h-10 w-full bg-card"
               placeholder="Semua"
             >
               <option value="">Semua</option>
@@ -165,7 +168,7 @@ export default async function CustomerReturnsPage({
               name="fund_status"
               defaultValue={fundStatus ?? ""}
               id="fund_status"
-              className="mt-1 h-10 w-full bg-white"
+              className="mt-1 h-10 w-full bg-card"
               placeholder="Semua"
             >
               <option value="">Semua</option>
@@ -177,7 +180,12 @@ export default async function CustomerReturnsPage({
             </SelectField>
           </div>
           <DateRangeFields from={dateFrom} to={dateTo} />
-          <Button type="submit" className="self-end rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700">
+          <Button
+            type="submit"
+            variant="outline"
+            size="sm"
+            className="self-end"
+          >
             Filter
           </Button>
         </form>
@@ -189,46 +197,48 @@ export default async function CustomerReturnsPage({
             description="Belum ada retur yang cocok dengan filter."
           />
         ) : (
-          <Table className="min-w-full divide-y divide-slate-200">
-            <TableHeader className="bg-slate-50">
-              <TableRow className="hover:bg-teal-50/40">
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Nomor</TableHead>
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Tanggal</TableHead>
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Transaksi Asal</TableHead>
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Item</TableHead>
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status</TableHead>
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Dana</TableHead>
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Aksi</TableHead>
+          <Table className="min-w-full divide-y divide-border">
+            <TableHeader className="bg-muted">
+              <TableRow className="hover:bg-muted/60">
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Nomor</TableHead>
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Tanggal</TableHead>
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Transaksi Asal</TableHead>
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Item</TableHead>
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</TableHead>
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Dana</TableHead>
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Aksi</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody className="divide-y divide-slate-100">
+            <TableBody className="divide-y divide-border">
               {views.map((row) => (
-                <TableRow key={row.id} className="hover:bg-teal-50/40">
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
-                    <p className="font-medium text-slate-900">{row.return_number}</p>
-                    <p className="text-xs text-slate-500">{row.reason}</p>
+                <TableRow key={row.id} className="hover:bg-muted/60">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
+                    <p className="font-medium text-foreground">{row.return_number}</p>
+                    <p className="text-xs text-muted-foreground">{row.reason}</p>
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     {new Date(row.return_date).toLocaleDateString("id-ID")}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{row.original_sale_number ?? "Tanpa referensi"}</TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{row.total_items}</TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">{row.original_sale_number ?? "Tanpa referensi"}</TableCell>
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">{row.total_items}</TableCell>
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     <StatusBadge status={row.claim_status} />
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     <StatusBadge status={row.fund_status} />
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {formatRupiah(row.refund_amount)}
                     </p>
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
-                    <Link
-                      href={`/customer-returns/${row.id}`}
-                      className="font-medium text-slate-900 underline"
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
+                    <Button
+                      render={<Link href={`/customer-returns/${row.id}`} />}
+                      variant="outline"
+                      size="sm"
                     >
+                      <ChevronRight className="h-4 w-4" />
                       Detail
-                    </Link>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}

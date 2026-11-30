@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Trash2Icon } from "lucide-react";
 import {
   ActionMessage,
   Input,
@@ -40,7 +41,7 @@ function SupplierCreateForm() {
               id="supplier-create-name"
               name="name"
               required
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
               placeholder="Contoh: PT Sumber Rejeki"
             />
           </div>
@@ -55,7 +56,7 @@ function SupplierCreateForm() {
               id="supplier-create-phone"
               name="phone"
               required
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
               placeholder="0812..."
             />
           </div>
@@ -103,7 +104,7 @@ function SupplierEditForm({ supplier }: { supplier: SupplierView }) {
 
   return (
     <details className="mt-3">
-      <summary className="cursor-pointer text-sm font-medium text-slate-800 hover:text-slate-950">
+      <summary className="cursor-pointer text-sm font-medium text-foreground hover:text-foreground">
         Edit data
       </summary>
       <form action={formAction} className="mt-3 space-y-3">
@@ -118,7 +119,7 @@ function SupplierEditForm({ supplier }: { supplier: SupplierView }) {
               name="name"
               required
               defaultValue={supplier.name}
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
             />
           </div>
           <div>
@@ -130,7 +131,7 @@ function SupplierEditForm({ supplier }: { supplier: SupplierView }) {
               name="phone"
               required
               defaultValue={supplier.phone}
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
             />
           </div>
         </div>
@@ -179,7 +180,7 @@ export function SuppliersManager({
         description={`${suppliers.length} supplier terdaftar.`}
       >
         {suppliers.length === 0 ? (
-          <p className="text-sm text-slate-600">Belum ada supplier.</p>
+          <p className="text-sm text-muted-foreground">Belum ada supplier.</p>
         ) : (
           <div className="space-y-3">
             {suppliers.map((supplier) => {
@@ -189,17 +190,17 @@ export function SuppliersManager({
               return (
                 <div
                   key={supplier.id}
-                  className="rounded-lg border border-slate-200 p-4"
+                  className="rounded-xl border border-border p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="font-medium text-slate-900">
+                      <p className="font-medium text-foreground">
                         {supplier.name}
                       </p>
-                      <p className="mt-0.5 text-sm text-slate-600">
+                      <p className="mt-0.5 text-sm text-muted-foreground">
                         {supplier.phone}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs text-muted-foreground">
                         {supplier.purchase_count} pembelian ·{" "}
                         {supplier.variant_count} varian
                       </p>
@@ -215,10 +216,15 @@ export function SuppliersManager({
                       </CompactActionForm>
                       <CompactActionForm
                         action={deleteSupplierAction}
-                        submitLabel="Hapus"
-                        buttonClassName={`rounded-md border border-rose-200 px-3 py-1.5 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50${
-                          isReferenced ? " pointer-events-none opacity-50" : ""
-                        }`}
+                        submitLabel={
+                          <>
+                            <Trash2Icon className="h-4 w-4" />
+                            <span className="sr-only">Hapus</span>
+                          </>
+                        }
+                        variant="destructive"
+                        size="icon"
+                        disabled={isReferenced}
                       >
                         <input type="hidden" name="id" value={supplier.id} />
                       </CompactActionForm>
@@ -226,12 +232,12 @@ export function SuppliersManager({
                   </div>
 
                   {supplier.address ? (
-                    <p className="px-3 py-3 align-top text-sm text-slate-800 px-0 pb-0">
+                    <p className="px-3 py-3 align-top text-sm text-foreground px-0 pb-0">
                       Alamat: {supplier.address}
                     </p>
                   ) : null}
                   {supplier.notes ? (
-                    <p className="px-3 py-3 align-top text-sm text-slate-800 px-0 pb-0">
+                    <p className="px-3 py-3 align-top text-sm text-foreground px-0 pb-0">
                       Catatan: {supplier.notes}
                     </p>
                   ) : null}

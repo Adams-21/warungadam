@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
+import { Button } from "@/components/ui";
 import Link from "next/link";
 
 type ErrorFallbackProps = {
@@ -37,8 +37,8 @@ export function ErrorFallback({
 
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-4 py-10">
-      <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600 ring-1 ring-amber-200">
+      <div className="w-full max-w-lg rounded-xl border border-border bg-card p-8 text-center shadow-xs">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-card text-foreground ring-1 ring-border">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -55,29 +55,29 @@ export function ErrorFallback({
           </svg>
         </div>
 
-        <h1 className="mt-5 text-xl font-semibold tracking-tight text-slate-900">
+        <h1 className="mt-5 text-xl font-semibold tracking-tight text-foreground">
           {title}
         </h1>
-        <p className="mt-2 text-sm text-slate-600">{description}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{description}</p>
 
         {detail ? (
-          <p className="mt-5 rounded-md bg-slate-50 p-3 text-left text-xs text-slate-600">
+          <p className="mt-5 rounded-xl bg-muted p-3 text-left text-xs text-muted-foreground">
             Detail: {detail}
           </p>
         ) : null}
         {digest ? (
-          <p className="mt-2 text-left text-xs text-slate-500">
+          <p className="mt-2 text-left text-xs text-muted-foreground">
             Kode error: <span className="font-mono">{digest}</span>
           </p>
         ) : null}
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Button type="button" onClick={reset} className={primaryButtonClass}>
+          <Button type="button" onClick={reset} variant="default">
             Coba Lagi
           </Button>
-          <Link href="/dashboard" className={secondaryButtonClass}>
+          <Button render={<Link href="/dashboard" />} variant="outline">
             Kembali ke Dashboard
-          </Link>
+          </Button>
         </div>
       </div>
     </div>

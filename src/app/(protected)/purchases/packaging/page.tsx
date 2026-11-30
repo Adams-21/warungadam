@@ -102,30 +102,30 @@ export default async function PackagingPurchasesPage() {
       <div className="mt-6">
         <Panel title="Riwayat Pembelian Kemasan">
           {purchaseViews.length === 0 ? (
-            <p className="text-sm text-slate-500">Belum ada pembelian kemasan.</p>
+            <p className="text-sm text-muted-foreground">Belum ada pembelian kemasan.</p>
           ) : (
             <div className="space-y-4">
               {purchaseViews.map((purchase) => (
                 <div
                   key={purchase.id}
-                  className="rounded-lg border border-slate-200 p-4"
+                  className="rounded-xl border border-border p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-foreground">
                         {purchase.purchase_number}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {new Date(purchase.purchase_date).toLocaleDateString(
                           "id-ID",
                         )}
                       </p>
                     </div>
-                    <p className="text-sm font-medium text-slate-900">
+                    <p className="text-sm font-medium text-foreground">
                       {formatRupiah(purchase.total_amount)}
                     </p>
                   </div>
-                  <ul className="mt-3 space-y-1 text-sm text-slate-700">
+                  <ul className="mt-3 space-y-1 text-sm text-foreground">
                     {purchase.items.map((item, index) => (
                       <li key={`${purchase.id}-${index}`}>
                         {item.material_name}: {formatNumber(item.purchase_qty, 4)}{" "}
@@ -137,7 +137,7 @@ export default async function PackagingPurchasesPage() {
                     ))}
                   </ul>
                   {purchase.notes ? (
-                    <p className="mt-2 text-xs text-slate-500">{purchase.notes}</p>
+                    <p className="mt-2 text-xs text-muted-foreground">{purchase.notes}</p>
                   ) : null}
                 </div>
               ))}
@@ -146,37 +146,37 @@ export default async function PackagingPurchasesPage() {
         </Panel>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="mt-6 overflow-hidden rounded-xl border border-border bg-card shadow-xs">
         <Table>
-          <TableHeader className="bg-slate-50">
-            <TableRow className="hover:bg-teal-50/40">
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <TableHeader className="bg-muted">
+            <TableRow className="hover:bg-muted/60">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Material
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Stok Satuan Pakai
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Biaya Rata-rata
               </TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Konversi
               </TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody className="divide-y divide-slate-100">
+          <TableBody className="divide-y divide-border">
             {materialViews.map((material) => (
-              <TableRow key={material.id} className="hover:bg-teal-50/40">
-                <TableCell className="px-3 py-3 align-top text-sm font-medium text-slate-800">
+              <TableRow key={material.id} className="hover:bg-muted/60">
+                <TableCell className="px-3 py-3 align-top text-sm font-medium text-foreground">
                   {material.name}
                 </TableCell>
-                <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                   {formatNumber(material.stock_qty, 4)} {material.usage_unit_name}
                 </TableCell>
-                <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                   {formatRupiah(Math.round(material.average_unit_cost))}
                 </TableCell>
-                <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                   1 {material.purchase_unit_name} ={" "}
                   {formatNumber(material.conversion_factor, 4)}{" "}
                   {material.usage_unit_name}

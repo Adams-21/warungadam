@@ -6,7 +6,7 @@ import {
   secondaryButtonClass,
 } from "@/components/ui";
 import { EMPTY_ACTION_STATE, type ActionState } from "@/lib/action-state";
-import { useActionState, type ReactNode } from "react";
+import { useActionState, type ComponentProps, type ReactNode } from "react";
 
 type CompactActionFormProps = {
   action: (formData: FormData) => Promise<ActionState>;
@@ -15,6 +15,9 @@ type CompactActionFormProps = {
   className?: string;
   buttonClassName?: string;
   pendingLabel?: string;
+  variant?: ComponentProps<typeof Button>["variant"];
+  size?: ComponentProps<typeof Button>["size"];
+  disabled?: boolean;
 };
 
 export function CompactActionForm({
@@ -24,6 +27,9 @@ export function CompactActionForm({
   className,
   buttonClassName = secondaryButtonClass,
   pendingLabel = "Memproses...",
+  variant,
+  size,
+  disabled,
 }: CompactActionFormProps) {
   const [state, formAction, pending] = useActionState(
     (_prevState: ActionState, formData: FormData) => action(formData),
@@ -34,7 +40,13 @@ export function CompactActionForm({
     <div className="space-y-1">
       <form action={formAction} className={className}>
         {children}
-        <Button type="submit" className={buttonClassName} disabled={pending}>
+        <Button
+          type="submit"
+          variant={variant}
+          size={size}
+          className={buttonClassName}
+          disabled={disabled || pending}
+        >
           {pending ? pendingLabel : submitLabel}
         </Button>
       </form>

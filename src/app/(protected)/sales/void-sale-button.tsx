@@ -58,10 +58,7 @@ export function VoidSaleButton({
         className="h-9"
       />
       <div className="flex flex-wrap gap-2">
-        <SubmitButton
-          pending={pending}
-          className="h-8 rounded-lg bg-rose-600 px-3 text-white hover:bg-rose-700"
-        >
+        <SubmitButton pending={pending} variant="destructive" size="sm">
           Konfirmasi Batal
         </SubmitButton>
         <Button

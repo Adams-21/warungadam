@@ -14,7 +14,7 @@ export function LoginForm() {
       <div>
         <Label
           htmlFor="username"
-          className="block text-sm font-medium text-slate-800"
+          className="block text-sm font-medium text-foreground"
         >
           Username
         </Label>
@@ -24,13 +24,13 @@ export function LoginForm() {
           type="text"
           autoComplete="username"
           required
-          className="mt-1 h-10 bg-white"
+          className="mt-1 h-10 bg-card"
         />
       </div>
       <div>
         <Label
           htmlFor="password"
-          className="block text-sm font-medium text-slate-800"
+          className="block text-sm font-medium text-foreground"
         >
           Password
         </Label>
@@ -40,12 +40,12 @@ export function LoginForm() {
           type="password"
           autoComplete="current-password"
           required
-          className="mt-1 h-10 bg-white"
+          className="mt-1 h-10 bg-card"
         />
       </div>
       {state.error ? (
         <p
-          className="rounded-md border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"
+          className="rounded-xl border border-border bg-muted p-3 text-sm text-foreground"
           role="alert"
           aria-live="polite"
         >
@@ -54,8 +54,10 @@ export function LoginForm() {
       ) : null}
       <Button
         type="submit"
+        variant="default"
+        size="lg"
         disabled={pending}
-        className="w-full rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full"
       >
         {pending ? "Memproses..." : "Masuk"}
       </Button>

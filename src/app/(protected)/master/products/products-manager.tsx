@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Trash2Icon } from "lucide-react";
 import {
   ActionMessage,
   Button,
@@ -79,12 +80,13 @@ function CategoryDeleteButton({ categoryId }: { categoryId: string }) {
     <div className="space-y-1">
       <Button
         type="button"
-        variant="outline"
+        variant="destructive"
+        size="icon"
+        aria-label={pending ? "Menghapus..." : "Hapus"}
         onClick={handleDelete}
         disabled={pending}
-        className="rounded-md border border-rose-200 px-3 py-1.5 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {pending ? "Menghapus..." : "Hapus"}
+        <Trash2Icon className="h-4 w-4" />
       </Button>
       <ActionMessage state={state} />
     </div>
@@ -111,7 +113,7 @@ function CategoryForm({ categories }: { categories: CategoryView[] }) {
             id="category-name"
             name="name"
             required
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
             placeholder="Contoh: Makanan Ringan"
           />
         </div>
@@ -140,7 +142,7 @@ function ProductForm({ categories }: { categories: CategoryView[] }) {
             id="product-name"
             name="name"
             required
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
             placeholder="Contoh: Kopi Sachet"
           />
         </div>
@@ -152,7 +154,7 @@ function ProductForm({ categories }: { categories: CategoryView[] }) {
             name="category_id"
             defaultValue=""
             id="product-category"
-            className="mt-1 h-10 w-full bg-white"
+            className="mt-1 h-10 w-full bg-card"
           >
             <option value="" disabled>
               Pilih kategori
@@ -209,7 +211,7 @@ function VariantForm({
             name="product_id"
             defaultValue=""
             id="variant-product"
-            className="mt-1 h-10 w-full bg-white"
+            className="mt-1 h-10 w-full bg-card"
           >
             <option value="" disabled>
               Pilih produk
@@ -230,7 +232,7 @@ function VariantForm({
               id="variant-name"
               name="name"
               required
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
               placeholder="Contoh: Reguler 65g"
             />
           </div>
@@ -242,7 +244,7 @@ function VariantForm({
               name="unit_id"
               defaultValue=""
               id="variant-unit"
-              className="mt-1 h-10 w-full bg-white"
+              className="mt-1 h-10 w-full bg-card"
             >
               <option value="" disabled>
                 Pilih satuan
@@ -267,7 +269,7 @@ function VariantForm({
               min="0"
               step="1"
               required
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
               placeholder="12000"
             />
           </div>
@@ -281,7 +283,7 @@ function VariantForm({
               type="number"
               min="0"
               step="0.0001"
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
               placeholder="Opsional"
             />
           </div>
@@ -292,7 +294,7 @@ function VariantForm({
             <Input
               id="variant-barcode"
               name="barcode"
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
               placeholder="Opsional"
             />
           </div>
@@ -330,7 +332,7 @@ function ChannelPriceForm({
             name="variant_id"
             defaultValue=""
             id="channel-variant"
-            className="mt-1 h-10 w-full bg-white"
+            className="mt-1 h-10 w-full bg-card"
           >
             <option value="" disabled>
               Pilih varian
@@ -353,7 +355,7 @@ function ChannelPriceForm({
               name="sales_channel_id"
               defaultValue=""
               id="channel-name"
-              className="mt-1 h-10 w-full bg-white"
+              className="mt-1 h-10 w-full bg-card"
             >
               <option value="" disabled>
                 Pilih kanal
@@ -376,7 +378,7 @@ function ChannelPriceForm({
               min="0"
               step="1"
               required
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
               placeholder="13000"
             />
           </div>
@@ -414,7 +416,7 @@ function SupplierPriceForm({
             name="variant_id"
             defaultValue=""
             id="supplier-variant"
-            className="mt-1 h-10 w-full bg-white"
+            className="mt-1 h-10 w-full bg-card"
           >
             <option value="" disabled>
               Pilih varian
@@ -437,7 +439,7 @@ function SupplierPriceForm({
               name="supplier_id"
               defaultValue=""
               id="supplier-name"
-              className="mt-1 h-10 w-full bg-white"
+              className="mt-1 h-10 w-full bg-card"
             >
               <option value="" disabled>
                 Pilih supplier
@@ -460,7 +462,7 @@ function SupplierPriceForm({
               min="0"
               step="1"
               required
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
               placeholder="8000"
             />
           </div>
@@ -479,32 +481,32 @@ function ProductsTable({ products }: { products: ProductView[] }) {
       description={`${products.length} produk terdaftar.`}
     >
       {products.length === 0 ? (
-        <p className="text-sm text-slate-600">Belum ada produk.</p>
+        <p className="text-sm text-muted-foreground">Belum ada produk.</p>
       ) : (
-        <Table className="min-w-full divide-y divide-slate-200">
+        <Table className="min-w-full divide-y divide-border">
           <TableHeader>
-            <TableRow className="hover:bg-teal-50/40">
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Produk</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Kategori</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Varian</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status</TableHead>
+            <TableRow className="hover:bg-muted/60">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Produk</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Kategori</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Varian</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody className="divide-y divide-slate-100">
+          <TableBody className="divide-y divide-border">
             {products.map((product) => (
-              <TableRow key={product.id} className="hover:bg-teal-50/40">
-                <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+              <TableRow key={product.id} className="hover:bg-muted/60">
+                <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     <p className="font-medium">{product.name}</p>
                     {product.description ? (
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs text-muted-foreground">
                         {product.description}
                       </p>
                     ) : null}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{product.category_name}</TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">{product.category_name}</TableCell>
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     {product.variants.length === 0 ? (
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs text-muted-foreground">
                         Belum ada varian
                       </span>
                     ) : (
@@ -512,19 +514,19 @@ function ProductsTable({ products }: { products: ProductView[] }) {
                         {product.variants.map((variant) => (
                           <li
                             key={variant.id}
-                            className="rounded-lg border border-slate-200 p-3"
+                            className="rounded-xl border border-border p-3"
                           >
                             <div className="flex flex-wrap items-start justify-between gap-2">
                               <div>
                                 <p className="font-medium">{variant.name}</p>
-                                <p className="mt-0.5 text-xs text-slate-500">
+                                <p className="mt-0.5 text-xs text-muted-foreground">
                                   {variant.barcode
                                     ? `Barcode ${variant.barcode} · `
                                     : ""}
                                   Satuan {variant.unit_name} · Harga{" "}
                                   {formatRupiah(variant.default_selling_price)}
                                 </p>
-                                <p className="mt-0.5 text-xs text-slate-500">
+                                <p className="mt-0.5 text-xs text-muted-foreground">
                                   Stok {formatNumber(variant.stock_qty, 4)} ·
                                   Rusak{" "}
                                   {formatNumber(variant.damaged_stock_qty, 4)} ·
@@ -542,15 +544,15 @@ function ProductsTable({ products }: { products: ProductView[] }) {
                             </div>
                             <div className="mt-3 grid gap-3 text-xs sm:grid-cols-2">
                               <div>
-                                <p className="font-medium text-slate-700">
+                                <p className="font-medium text-foreground">
                                   Harga kanal
                                 </p>
                                 {variant.channel_prices.length === 0 ? (
-                                  <p className="text-slate-500">
+                                  <p className="text-muted-foreground">
                                     Belum diatur
                                   </p>
                                 ) : (
-                                  <ul className="mt-1 space-y-0.5 text-slate-600">
+                                  <ul className="mt-1 space-y-0.5 text-muted-foreground">
                                     {variant.channel_prices.map((price) => (
                                       <li key={price.id}>
                                         {price.channel_name}:{" "}
@@ -561,15 +563,15 @@ function ProductsTable({ products }: { products: ProductView[] }) {
                                 )}
                               </div>
                               <div>
-                                <p className="font-medium text-slate-700">
+                                <p className="font-medium text-foreground">
                                   Harga beli supplier
                                 </p>
                                 {variant.supplier_prices.length === 0 ? (
-                                  <p className="text-slate-500">
+                                  <p className="text-muted-foreground">
                                     Belum diatur
                                   </p>
                                 ) : (
-                                  <ul className="mt-1 space-y-0.5 text-slate-600">
+                                  <ul className="mt-1 space-y-0.5 text-muted-foreground">
                                     {variant.supplier_prices.map((price) => (
                                       <li key={price.id}>
                                         {price.supplier_name}:{" "}
@@ -585,7 +587,7 @@ function ProductsTable({ products }: { products: ProductView[] }) {
                       </ul>
                     )}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     <ToggleForm
                       action={toggleProductActiveAction}
                       id={product.id}
@@ -631,30 +633,30 @@ export function ProductsManager({
         title="Daftar Kategori"
         description="Nonaktifkan kategori untuk menyembunyikannya dari pilihan."
       >
-        <Table className="min-w-full divide-y divide-slate-200">
+        <Table className="min-w-full divide-y divide-border">
           <TableHeader>
-            <TableRow className="hover:bg-teal-50/40">
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Nama</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status</TableHead>
-              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Aksi</TableHead>
+            <TableRow className="hover:bg-muted/60">
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Nama</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</TableHead>
+              <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Aksi</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody className="divide-y divide-slate-100">
+          <TableBody className="divide-y divide-border">
             {categories.map((category) => (
-              <TableRow key={category.id} className="hover:bg-teal-50/40">
-                <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{category.name}</TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+              <TableRow key={category.id} className="hover:bg-muted/60">
+                <TableCell className="px-3 py-3 align-top text-sm text-foreground">{category.name}</TableCell>
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     <ToggleForm
                       action={toggleCategoryActiveAction}
                       id={category.id}
                       active={category.is_active}
                     />
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     {category.product_count === 0 ? (
                       <CategoryDeleteButton categoryId={category.id} />
                     ) : (
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs text-muted-foreground">
                         Digunakan {category.product_count} produk
                       </span>
                     )}

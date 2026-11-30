@@ -90,7 +90,7 @@ function BusinessSettingsForm({
             name="business_name"
             required
             defaultValue={settings.business_name}
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
           />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -114,7 +114,7 @@ function BusinessSettingsForm({
               id="settings-phone"
               name="phone"
               defaultValue={settings.phone}
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
             />
           </div>
         </div>
@@ -132,7 +132,7 @@ function BusinessSettingsForm({
               step="0.01"
               required
               defaultValue={settings.default_admin_fee_rate}
-              className="mt-1 h-10 bg-white"
+              className="mt-1 h-10 bg-card"
             />
           </div>
           <div>
@@ -146,7 +146,7 @@ function BusinessSettingsForm({
             >
               <SelectTrigger
                 id="settings-timeout"
-                className="mt-1 h-10 w-full bg-white"
+                className="mt-1 h-10 w-full bg-card"
               >
                 <SelectValue placeholder="Pilih timeout sesi">
                   {timeoutLabel}
@@ -191,15 +191,15 @@ function SalesChannelForm() {
             id="channel-name"
             name="name"
             required
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
             placeholder="Contoh: Toko Pusat"
           />
         </div>
-        <Label className="flex items-center gap-2 text-sm text-slate-800">
+        <Label className="flex items-center gap-2 text-sm text-foreground">
           <Input
             type="checkbox"
             name="is_marketplace"
-            className="h-4 w-4 rounded border-slate-300"
+            className="h-4 w-4 rounded border-border"
           />
           Marketplace
         </Label>
@@ -230,7 +230,7 @@ function ExpenseCategoryForm() {
             id="expense-category-name"
             name="name"
             required
-            className="mt-1 h-10 bg-white"
+            className="mt-1 h-10 bg-card"
             placeholder="Contoh: Listrik"
           />
         </div>
@@ -264,28 +264,28 @@ export function SettingsManager({
           title="Daftar Kanal Penjualan"
           description={`${channels.length} kanal terdaftar.`}
         >
-          <Table className="min-w-full divide-y divide-slate-200">
+          <Table className="min-w-full divide-y divide-border">
             <TableHeader>
-              <TableRow className="hover:bg-teal-50/40">
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Nama</TableHead>
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Jenis</TableHead>
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status</TableHead>
+              <TableRow className="hover:bg-muted/60">
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Nama</TableHead>
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Jenis</TableHead>
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody className="divide-y divide-slate-100">
+            <TableBody className="divide-y divide-border">
               {channels.map((channel) => (
-                <TableRow key={channel.id} className="hover:bg-teal-50/40">
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{channel.name}</TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                <TableRow key={channel.id} className="hover:bg-muted/60">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">{channel.name}</TableCell>
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     {channel.is_marketplace ? "Marketplace" : "Toko"}
                   </TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge
                         className={
                           channel.is_active
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                            : "border-slate-200 bg-slate-100 text-slate-600"
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-muted text-muted-foreground"
                         }
                       >
                         {channel.is_active ? "Aktif" : "Nonaktif"}
@@ -307,18 +307,18 @@ export function SettingsManager({
           title="Daftar Kategori Pengeluaran"
           description={`${expenseCategories.length} kategori terdaftar.`}
         >
-          <Table className="min-w-full divide-y divide-slate-200">
+          <Table className="min-w-full divide-y divide-border">
             <TableHeader>
-              <TableRow className="hover:bg-teal-50/40">
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Nama</TableHead>
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status</TableHead>
+              <TableRow className="hover:bg-muted/60">
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Nama</TableHead>
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody className="divide-y divide-slate-100">
+            <TableBody className="divide-y divide-border">
               {expenseCategories.map((category) => (
-                <TableRow key={category.id} className="hover:bg-teal-50/40">
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{category.name}</TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">
+                <TableRow key={category.id} className="hover:bg-muted/60">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">{category.name}</TableCell>
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">
                     <ToggleForm
                       action={toggleExpenseCategoryActiveAction}
                       id={category.id}
@@ -332,7 +332,7 @@ export function SettingsManager({
         </Panel>
       </div>
 
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-muted-foreground">
         Rate admin saat ini: {formatNumber(settings.default_admin_fee_rate, 2)}%
       </p>
     </div>

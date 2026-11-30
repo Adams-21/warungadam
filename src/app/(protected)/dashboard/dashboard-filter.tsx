@@ -9,7 +9,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  primaryButtonClass,
 } from "@/components/ui";
 import { useState } from "react";
 
@@ -34,7 +33,7 @@ export function DashboardFilter({
         className="md:col-span-2"
       />
       <div>
-        <Label htmlFor="granularity" className="text-sm font-medium text-slate-700">
+        <Label htmlFor="granularity" className="text-sm font-medium text-foreground">
           Tampilan Tren
         </Label>
         <input type="hidden" name="granularity" value={view} />
@@ -42,7 +41,7 @@ export function DashboardFilter({
           value={view}
           onValueChange={(value) => setView(value === "monthly" ? "monthly" : "daily")}
         >
-          <SelectTrigger id="granularity" className="mt-1 h-10 w-full bg-white">
+          <SelectTrigger id="granularity" className="mt-1 h-10 w-full bg-card">
             <SelectValue placeholder="Pilih tampilan">
               {view === "monthly" ? "Bulanan" : "Harian"}
             </SelectValue>
@@ -54,7 +53,7 @@ export function DashboardFilter({
         </Select>
       </div>
       <div className="flex items-end">
-        <Button type="submit" className={`${primaryButtonClass} w-full`}>
+        <Button type="submit" variant="default" className="w-full">
           Terapkan Filter
         </Button>
       </div>

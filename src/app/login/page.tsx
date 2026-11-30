@@ -20,17 +20,17 @@ export default async function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+    <main className="flex min-h-screen items-center justify-center bg-muted px-4">
+      <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 shadow-xs">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           BizManage
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-muted-foreground">
           Masuk menggunakan akun pengelola Anda.
         </p>
         {sessionCheckFailed ? (
           <p
-            className="mt-4 rounded-md border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"
+            className="mt-4 rounded-xl border border-border bg-muted p-3 text-sm text-foreground"
             role="alert"
           >
             {LOGIN_UNAVAILABLE_MESSAGE}

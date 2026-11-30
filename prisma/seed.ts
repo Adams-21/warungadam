@@ -1,15 +1,15 @@
-import { PrismaClient, UserRole } from '@prisma/client';
+import { Prisma, PrismaClient, UserRole } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
-async function main() {
+async function seed(tx: Prisma.TransactionClient) {
   console.log('Memulai seeding data awal BizManage...');
 
   // 1. Akun Pengelola (2 Akun sesuai SRS)
   const passwordHash = await bcrypt.hash('BizManage2026!', 12);
 
-  await prisma.users.upsert({
+  await tx.users.upsert({
     where: { username: 'anisa' },
     update: {},
     create: {
@@ -20,7 +20,7 @@ async function main() {
     },
   });
 
-  await prisma.users.upsert({
+  await tx.users.upsert({
     where: { username: 'pengelola2' },
     update: {},
     create: {
@@ -32,9 +32,9 @@ async function main() {
   });
 
   // 2. Pengaturan Bisnis Default (Biaya Admin 22%)
-  const existingSetting = await prisma.businessSettings.findFirst();
+  const existingSetting = await tx.businessSettings.findFirst();
   if (!existingSetting) {
-    await prisma.businessSettings.create({
+    await tx.businessSettings.create({
       data: {
         business_name: 'BizManage Reseller',
         default_admin_fee_rate: 22.0,
@@ -55,7 +55,7 @@ async function main() {
 
   const units: Record<string, string> = {};
   for (const u of unitsData) {
-    const unit = await prisma.units.upsert({
+    const unit = await tx.units.upsert({
       where: { name: u.name },
       update: {},
       create: {
@@ -77,8 +77,9 @@ async function main() {
     { name: 'TikTok Shop', is_marketplace: true },
   ];
 
+  const channels: Record<string, string> = {};
   for (const ch of channelsData) {
-    await prisma.salesChannels.upsert({
+    const channel = await tx.salesChannels.upsert({
       where: { name: ch.name },
       update: { is_marketplace: ch.is_marketplace, is_active: true },
       create: {
@@ -87,9 +88,10 @@ async function main() {
         is_active: true,
       },
     });
+    channels[ch.name] = channel.id;
   }
 
-  await prisma.salesChannels.deleteMany({
+  await tx.salesChannels.deleteMany({
     where: {
       name: { in: ['Lazada', 'Offline'] },
       sales: { none: {} },
@@ -99,17 +101,19 @@ async function main() {
 
   // 5. Kategori Produk & Pengeluaran Awal
   const defaultProductCategories = ['Sembako & Minyak', 'Makanan & Minuman', 'Kebutuhan Rumah Tangga', 'Lainnya'];
+  const categories: Record<string, string> = {};
   for (const name of defaultProductCategories) {
-    await prisma.productCategories.upsert({
+    const category = await tx.productCategories.upsert({
       where: { name },
-      update: {},
+      update: { is_active: true },
       create: { name, is_active: true },
     });
+    categories[name] = category.id;
   }
 
   const defaultExpenseCategories = ['Listrik & Air', 'Internet & Pulsa', 'Transportasi & Bensin', 'Gaji & Operasional', 'Lain-lain'];
   for (const name of defaultExpenseCategories) {
-    await prisma.expenseCategories.upsert({
+    await tx.expenseCategories.upsert({
       where: { name },
       update: {},
       create: { name, is_active: true },
@@ -203,7 +207,7 @@ async function main() {
 
   const materials: Record<string, string> = {};
   for (const m of materialsData) {
-    const mat = await prisma.packagingMaterials.upsert({
+    const mat = await tx.packagingMaterials.upsert({
       where: { name: m.name },
       update: {},
       create: {
@@ -295,7 +299,7 @@ async function main() {
   ];
 
   for (const pkg of packageSizesData) {
-    const size = await prisma.packageSizes.upsert({
+    const size = await tx.packageSizes.upsert({
       where: { name: pkg.name },
       update: {},
       create: {
@@ -307,7 +311,7 @@ async function main() {
     });
 
     for (const item of pkg.items) {
-      await prisma.packageSizeItems.upsert({
+      await tx.packageSizeItems.upsert({
         where: {
           package_size_id_packaging_material_id: {
             package_size_id: size.id,
@@ -324,7 +328,176 @@ async function main() {
     }
   }
 
+  const suppliersData = [
+    {
+      key: 'sumber_rejeki',
+      name: 'PT Sumber Rejeki',
+      phone: '021-5555-1000',
+      address: 'Jakarta',
+      notes: 'Supplier utama sembako dan minyak',
+    },
+    {
+      key: 'sinar_abadi',
+      name: 'CV Sinar Abadi',
+      phone: '021-5555-2000',
+      address: 'Bandung',
+      notes: 'Supplier makanan dan minuman',
+    },
+  ];
+
+  const suppliers: Record<string, string> = {};
+  for (const s of suppliersData) {
+    const existing = await tx.suppliers.findFirst({
+      where: { name: s.name },
+      select: { id: true },
+    });
+    const supplier = existing ?? await tx.suppliers.create({
+      data: {
+        name: s.name,
+        phone: s.phone,
+        address: s.address,
+        notes: s.notes,
+        is_active: true,
+      },
+      select: { id: true },
+    });
+    suppliers[s.key] = supplier.id;
+  }
+
+  const productsData = [
+    {
+      key: 'minyak_goreng',
+      category: 'Sembako & Minyak',
+      name: 'Minyak Goreng',
+      description: 'Minyak goreng kemasan untuk kebutuhan rumah tangga',
+      variants: [
+        {
+          key: 'minyak_pouch_800ml',
+          name: 'Pouch 800 ml',
+          barcode: '8998866200011',
+          unit: 'pcs',
+          default_selling_price: 13000,
+          purchase_price: 10500,
+          supplier: 'sumber_rejeki',
+          channel_prices: {
+            'Toko Offline': 13000,
+            WhatsApp: 13500,
+            Shopee: 14000,
+          },
+        },
+        {
+          key: 'minyak_botol_1l',
+          name: 'Botol 1 Liter',
+          barcode: '8998866200020',
+          unit: 'pcs',
+          default_selling_price: 18000,
+          purchase_price: 15000,
+          supplier: 'sumber_rejeki',
+          channel_prices: {
+            'Toko Offline': 18000,
+            WhatsApp: 18500,
+            Shopee: 19000,
+          },
+        },
+      ],
+    },
+    {
+      key: 'kopi_sachet',
+      category: 'Makanan & Minuman',
+      name: 'Kopi Sachet',
+      description: 'Kopi sachet siap seduh',
+      variants: [
+        {
+          key: 'kopi_reguler_65g',
+          name: 'Reguler 65g',
+          barcode: '8998866200039',
+          unit: 'pcs',
+          default_selling_price: 12000,
+          purchase_price: 8000,
+          supplier: 'sinar_abadi',
+          channel_prices: {
+            'Toko Offline': 12000,
+            WhatsApp: 12500,
+            Shopee: 13000,
+          },
+        },
+      ],
+    },
+  ];
+
+  for (const p of productsData) {
+    const existingProduct = await tx.products.findFirst({
+      where: { name: p.name, category_id: categories[p.category] },
+      select: { id: true },
+    });
+    const product = existingProduct ?? await tx.products.create({
+      data: {
+        name: p.name,
+        category_id: categories[p.category],
+        description: p.description,
+        is_active: true,
+      },
+      select: { id: true },
+    });
+
+    for (const v of p.variants) {
+      const existingVariant = await tx.productVariants.findFirst({
+        where: { product_id: product.id, name: v.name },
+        select: { id: true },
+      });
+      const variant = existingVariant ?? await tx.productVariants.create({
+        data: {
+          product_id: product.id,
+          unit_id: units[v.unit],
+          name: v.name,
+          barcode: v.barcode,
+          default_selling_price: v.default_selling_price,
+          is_active: true,
+        },
+        select: { id: true },
+      });
+
+      await tx.variantSuppliers.upsert({
+        where: {
+          variant_id_supplier_id: {
+            variant_id: variant.id,
+            supplier_id: suppliers[v.supplier],
+          },
+        },
+        update: { purchase_price: v.purchase_price },
+        create: {
+          variant_id: variant.id,
+          supplier_id: suppliers[v.supplier],
+          purchase_price: v.purchase_price,
+        },
+      });
+
+      for (const [channelName, sellingPrice] of Object.entries(v.channel_prices)) {
+        await tx.variantChannelPrices.upsert({
+          where: {
+            variant_id_sales_channel_id: {
+              variant_id: variant.id,
+              sales_channel_id: channels[channelName],
+            },
+          },
+          update: { selling_price: sellingPrice },
+          create: {
+            variant_id: variant.id,
+            sales_channel_id: channels[channelName],
+            selling_price: sellingPrice,
+          },
+        });
+      }
+    }
+  }
+
   console.log('Seeding BizManage selesai! Akun login awal: anisa / BizManage2026!');
+}
+
+async function main() {
+  await prisma.$transaction(async (tx) => {
+    await seed(tx);
+  }, { maxWait: 10000, timeout: 30000 });
 }
 
 main()

@@ -59,17 +59,17 @@ export function DashboardChart({
   const series = [
     {
       label: "Penjualan",
-      color: "#18181b",
+      color: "#1D63DC",
       data: points.map((point) => Number(point.total_sales)),
     },
     {
       label: "Laba Kotor",
-      color: "#059669",
+      color: "#60A5FA",
       data: points.map((point) => Number(point.gross_profit)),
     },
     {
       label: "Laba Bersih",
-      color: "#2563eb",
+      color: "#93C5FD",
       data: points.map((point) => Number(point.net_profit)),
     },
   ].map((item) => ({
@@ -87,7 +87,7 @@ export function DashboardChart({
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center gap-4 text-xs text-slate-600">
+      <div className="mb-3 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
         {series.map((item) => (
           <span key={item.label} className="inline-flex items-center gap-1.5">
             <span
@@ -97,7 +97,7 @@ export function DashboardChart({
             {item.label}
           </span>
         ))}
-        <span className="ml-auto text-slate-500">
+        <span className="ml-auto text-muted-foreground">
           {granularity === "daily" ? "Per hari" : "Per bulan"}
         </span>
       </div>
@@ -117,14 +117,14 @@ export function DashboardChart({
                 x2={WIDTH - PADDING.right}
                 y1={grid.y}
                 y2={grid.y}
-                stroke="#e4e4e7"
+                stroke="#E2E8F0"
                 strokeDasharray="4 4"
               />
               <text
                 x={PADDING.left - 8}
                 y={grid.y + 4}
                 textAnchor="end"
-                className="fill-slate-500 text-[10px]"
+                className="fill-muted-foreground text-[10px] tabular-nums"
               >
                 {compactValue(gridValues[index])}
               </text>
@@ -145,7 +145,7 @@ export function DashboardChart({
                 x={x}
                 y={HEIGHT - 10}
                 textAnchor="middle"
-                className="fill-slate-500 text-[10px]"
+                className="fill-muted-foreground text-[10px] tabular-nums"
               >
                 {points[index]!.label}
               </text>

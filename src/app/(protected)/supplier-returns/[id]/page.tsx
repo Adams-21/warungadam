@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  Button,
   PageHeading,
   Panel,
   StatusBadge,
@@ -10,7 +11,6 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  secondaryButtonClass,
 } from "@/components/ui";
 import { formatNumber, formatRupiah } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
@@ -96,9 +96,12 @@ export default async function SupplierReturnDetailPage({
         title={`Retur Supplier ${detail.return_number}`}
         description={`Dari pembelian ${detail.purchase_number} · ${detail.supplier_name}.`}
         actions={
-          <Link href="/supplier-returns" className={secondaryButtonClass}>
+          <Button
+            render={<Link href="/supplier-returns" />}
+            variant="outline"
+          >
             Kembali ke Daftar Retur Supplier
-          </Link>
+          </Button>
         }
       />
 
@@ -107,43 +110,43 @@ export default async function SupplierReturnDetailPage({
           <StatusBadge status={detail.resolution_type} />
         </Panel>
         <Panel title="Nominal Final">
-          <p className="text-lg font-semibold text-slate-900">
+          <p className="text-lg font-semibold text-foreground">
             {formatRupiah(detail.return_amount)}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Otomatis {formatRupiah(detail.calculated_return_amount)}
           </p>
         </Panel>
         <Panel title="Tanggal Realisasi">
-          <p className="text-lg font-semibold text-slate-900">
+          <p className="text-lg font-semibold text-foreground">
             {detail.settlement_date
               ? new Date(detail.settlement_date).toLocaleDateString("id-ID")
               : "-"}
           </p>
         </Panel>
         <Panel title="Alasan">
-          <p className="text-sm text-slate-800">{detail.reason}</p>
+          <p className="text-sm text-foreground">{detail.reason}</p>
         </Panel>
       </div>
 
       <div className="mt-6">
         <Panel title="Barang Diretur">
-          <Table className="min-w-full divide-y divide-slate-200">
-            <TableHeader className="bg-slate-50">
-              <TableRow className="hover:bg-teal-50/40">
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Varian</TableHead>
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Jumlah</TableHead>
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Harga Satuan</TableHead>
-                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Subtotal</TableHead>
+          <Table className="min-w-full divide-y divide-border">
+            <TableHeader className="bg-muted">
+              <TableRow className="hover:bg-muted/60">
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Varian</TableHead>
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Jumlah</TableHead>
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Harga Satuan</TableHead>
+                <TableHead className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Subtotal</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody className="divide-y divide-slate-100">
+            <TableBody className="divide-y divide-border">
               {items.map((item) => (
-                <TableRow key={item.id} className="hover:bg-teal-50/40">
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{item.variant_label}</TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{formatNumber(item.qty)}</TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{formatRupiah(item.unit_price)}</TableCell>
-                  <TableCell className="px-3 py-3 align-top text-sm text-slate-800">{formatRupiah(item.subtotal)}</TableCell>
+                <TableRow key={item.id} className="hover:bg-muted/60">
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">{item.variant_label}</TableCell>
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">{formatNumber(item.qty)}</TableCell>
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">{formatRupiah(item.unit_price)}</TableCell>
+                  <TableCell className="px-3 py-3 align-top text-sm text-foreground">{formatRupiah(item.subtotal)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

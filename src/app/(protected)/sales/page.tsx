@@ -20,6 +20,7 @@ import {
 import { SelectField } from "@/components/select-field";
 import { formatRupiah } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { aggregateSalesList, buildSalesChannelOptions } from "./sales-list-helpers";
 import { buildSalesWhere } from "./sales-rules";
 import { VoidSaleButton } from "./void-sale-button";
 import {
@@ -27,7 +28,6 @@ import {
   saleOrderStatusLabel,
   salePaymentStatusLabel,
   saleSettlementStatusLabel,
-  type SaleListItemView,
 } from "./types";
 
 export const instant = false;
@@ -38,15 +38,6 @@ type SalesPageProps = {
 
 function firstValue(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
-}
-
-function packagingCogsOf(
-  usages: readonly { calculated_hpp: bigint; adjusted_hpp: bigint | null }[],
-): bigint {
-  return usages.reduce(
-    (sum, usage) => sum + (usage.adjusted_hpp ?? usage.calculated_hpp),
-    BigInt(0),
-  );
 }
 
 export default async function SalesPage({ searchParams }: SalesPageProps) {
@@ -91,59 +82,13 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
     }),
   ]);
 
-  const aggregated = rows.reduce<{
-    views: SaleListItemView[];
-    totalRevenue: bigint;
-    totalProductCogs: bigint;
-    totalPackagingCogs: bigint;
-  }>(
-    (acc, sale) => {
-      const productCogs = sale.items.reduce(
-        (sum, item) => sum + item.total_hpp_fifo,
-        BigInt(0),
-      );
-      const packagingCogs = packagingCogsOf(sale.packaging_usages);
-      const saleTotalCogs = productCogs + packagingCogs;
-
-      const view: SaleListItemView = {
-        id: sale.id,
-        transaction_number: sale.transaction_number,
-        transaction_date: sale.transaction_date.toISOString(),
-        channel_name: sale.sales_channel?.name ?? "-",
-        external_order_number: sale.external_order_number ?? "",
-        package_size_name: sale.package_size?.name ?? "",
-        total_amount: Number(sale.total_amount),
-        product_cogs: Number(productCogs),
-        packaging_cogs: Number(packagingCogs),
-        total_cogs: Number(saleTotalCogs),
-        gross_profit: Number(sale.total_amount - saleTotalCogs),
-        order_status: sale.order_status,
-        payment_status: sale.payment_status,
-        settlement_status: sale.settlement_status,
-        is_stock_deducted: sale.is_stock_deducted,
-        item_count: sale._count.items,
-      };
-
-      return {
-        views: [...acc.views, view],
-        totalRevenue: acc.totalRevenue + sale.total_amount,
-        totalProductCogs: acc.totalProductCogs + productCogs,
-        totalPackagingCogs: acc.totalPackagingCogs + packagingCogs,
-      };
-    },
-    {
-      views: [],
-      totalRevenue: BigInt(0),
-      totalProductCogs: BigInt(0),
-      totalPackagingCogs: BigInt(0),
-    },
-  );
-
-  const saleViews = aggregated.views;
-  const totalRevenue = aggregated.totalRevenue;
-  const totalProductCogs = aggregated.totalProductCogs;
-  const totalPackagingCogs = aggregated.totalPackagingCogs;
-  const totalCogs = totalProductCogs + totalPackagingCogs;
+  const summary = aggregateSalesList(rows);
+  const saleViews = summary.views;
+  const totalRevenue = summary.totalRevenue;
+  const totalProductCogs = summary.totalProductCogs;
+  const totalPackagingCogs = summary.totalPackagingCogs;
+  const totalCogs = summary.totalCogs;
+  const channelOptions = buildSalesChannelOptions(channels);
 
   return (
     <>
@@ -212,8 +157,7 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
                 id="sales_channel_id"
                 className="mt-1 h-10 w-full bg-card"
               >
-                <option value="">Semua kanal</option>
-                {channels.map((channel) => (
+                {channelOptions.map((channel) => (
                   <option key={channel.id} value={channel.id}>
                     {channel.name}
                   </option>
@@ -290,7 +234,7 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
                 >
                   <EmptyState
                     compact
-                    title="Belum ada transaksi"
+                    title="Belum ada riwayat transaksi"
                     description="Belum ada transaksi yang cocok dengan filter."
                   />
                 </TableCell>

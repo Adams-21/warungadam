@@ -1,17 +1,78 @@
 "use client";
 
 import { CompactActionForm } from "@/components/compact-action-form";
-import { Button } from "@/components/ui";
+import { Badge, Button } from "@/components/ui";
 import type { ActionState } from "@/lib/action-state";
-import { X } from "lucide-react";
+import { LogOut, Settings, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  accountSettingsNavigation,
   isActiveNavigation,
   navigationGroups,
   resolveCurrentPageTitle,
 } from "./navigation-rules";
+import { resolveAccountRoleLabel } from "./settings/settings-rules";
+
+function UserBadge({ username, role }: { username: string; role: string }) {
+  return (
+    <Badge
+      variant="outline"
+      className="flex h-auto max-w-[8rem] items-center gap-1.5 rounded-full border-[#BFDBFE] bg-white/80 px-2.5 py-1 text-[11px] text-[#1D63DC] shadow-xs sm:max-w-none sm:text-xs"
+    >
+      <span className="truncate font-semibold">{username}</span>
+      <span className="text-[#93C5FD]">•</span>
+      <span className="truncate text-[#64748B]">
+        {resolveAccountRoleLabel(role)}
+      </span>
+    </Badge>
+  );
+}
+
+function AccountActions({
+  pathname,
+  logoutAction,
+  onNavigate,
+}: {
+  pathname: string;
+  logoutAction: () => Promise<ActionState>;
+  onNavigate?: () => void;
+}) {
+  const active = isActiveNavigation(pathname, accountSettingsNavigation.href);
+
+  return (
+    <div className="shrink-0 border-t border-[#E2E8F0] px-3 py-3">
+      <Link
+        href={accountSettingsNavigation.href}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={`flex items-center gap-2 rounded-xl border-l-4 px-3 py-2 text-sm leading-snug transition-colors ${
+          active
+            ? "border-[#1D63DC] bg-[#EFF6FF] font-semibold text-[#1D63DC]"
+            : "border-transparent text-[#64748B] hover:bg-[#F4F6F9] hover:text-[#1E293B]"
+        }`}
+      >
+        <Settings className="h-4 w-4 shrink-0" />
+        <span>{accountSettingsNavigation.label}</span>
+      </Link>
+      <div className="mt-1">
+        <CompactActionForm
+          action={logoutAction}
+          submitLabel={
+            <span className="flex items-center gap-2">
+              <LogOut className="h-4 w-4" />
+              Log Out
+            </span>
+          }
+          variant="ghost"
+          size="sm"
+          buttonClassName="h-9 w-full justify-start gap-2 rounded-xl px-3 text-sm text-[#64748B] hover:bg-[#EFF6FF] hover:text-[#1D63DC]"
+        />
+      </div>
+    </div>
+  );
+}
 
 export function SidebarNav({
   businessName,
@@ -83,7 +144,7 @@ export function SidebarNav({
 
   return (
     <div className="min-h-screen bg-[#F4F6F9] lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="hidden flex-col border-r border-[#E2E8F0] bg-white print:hidden lg:sticky lg:top-0 lg:flex lg:h-screen">
+      <aside className="hidden flex-col border-r border-[#E2E8F0] bg-batik-sidebar print:hidden lg:sticky lg:top-0 lg:flex lg:h-screen">
         <div className="shrink-0 border-b border-[#E2E8F0] px-5 py-4">
           <p className="text-xs font-medium uppercase tracking-wider text-[#64748B]">
             BizManage
@@ -93,15 +154,11 @@ export function SidebarNav({
           </p>
         </div>
         {renderNavigation()}
-        <div className="shrink-0 border-t border-[#E2E8F0] px-5 py-3 text-xs text-[#64748B]">
-          <p className="truncate">
-            {username} · {role}
-          </p>
-        </div>
+        <AccountActions pathname={pathname} logoutAction={logoutAction} />
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-[#E2E8F0] bg-white/95 px-3 backdrop-blur print:hidden sm:gap-3 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-[#E2E8F0] bg-batik-topbar px-3 backdrop-blur print:hidden sm:gap-3 sm:px-6">
           <Button
             type="button"
             variant="outline"
@@ -118,28 +175,8 @@ export function SidebarNav({
             <p className="truncate text-sm font-semibold text-[#1E293B] sm:text-base">
               {pageTitle}
             </p>
-            <p className="truncate text-xs text-[#64748B]">{businessName}</p>
           </div>
-          <div className="hidden shrink-0 items-center gap-2 sm:flex">
-            <div className="hidden text-right lg:block">
-              <p className="text-sm font-medium text-[#1E293B]">{username}</p>
-              <p className="text-xs text-[#64748B]">{role}</p>
-            </div>
-            <Button
-              render={<Link href="/change-password" />}
-              variant="outline"
-              size="sm"
-              className="h-10"
-            >
-              Ganti Password
-            </Button>
-            <CompactActionForm
-              action={logoutAction}
-              submitLabel="Log Out"
-              variant="default"
-              size="sm"
-            />
-          </div>
+          <UserBadge username={username} role={role} />
         </header>
 
         <main className="mx-auto w-full max-w-[1600px] flex-1 px-3 py-4 print:p-0 sm:px-6 sm:py-6 lg:px-8">
@@ -160,7 +197,7 @@ export function SidebarNav({
         id="mobile-sidebar"
         aria-label="Navigasi utama seluler"
         aria-hidden={!open}
-        className={`fixed inset-y-0 left-0 z-50 flex w-[min(20rem,85vw)] flex-col border-r border-[#E2E8F0] bg-white transition-transform duration-200 lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(20rem,85vw)] flex-col border-r border-[#E2E8F0] bg-batik-sidebar transition-transform duration-200 lg:hidden ${
           open ? "translate-x-0" : "pointer-events-none -translate-x-full"
         }`}
       >
@@ -187,29 +224,11 @@ export function SidebarNav({
               </Button>
             </div>
             {renderNavigation(() => setOpen(false))}
-            <div className="shrink-0 space-y-2 border-t border-[#E2E8F0] px-4 py-3">
-              <p className="truncate text-xs text-[#64748B]">
-                {username} · {role}
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  render={<Link href="/change-password" />}
-                  onClick={() => setOpen(false)}
-                  variant="outline"
-                  size="sm"
-                  className="h-10 px-2 text-xs"
-                >
-                  Ganti Password
-                </Button>
-                <CompactActionForm
-                  action={logoutAction}
-                  submitLabel="Log Out"
-                  variant="default"
-                  size="sm"
-                  className="[&_button]:h-10 [&_button]:w-full [&_button]:px-2 [&_button]:text-xs"
-                />
-              </div>
-            </div>
+            <AccountActions
+              pathname={pathname}
+              logoutAction={logoutAction}
+              onNavigate={() => setOpen(false)}
+            />
           </>
         ) : null}
       </aside>

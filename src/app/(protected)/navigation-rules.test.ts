@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  accountSettingsNavigation,
   isActiveNavigation,
   navigationGroups,
   resolveCurrentPageTitle,
@@ -28,7 +29,22 @@ describe("Aturan Navigasi Shell", () => {
     expect(resolveCurrentPageTitle("/master/products/varian")).toBe(
       "Produk & Varian",
     );
-    expect(resolveCurrentPageTitle("/settings")).toBe("Pengaturan Bisnis");
+    expect(resolveCurrentPageTitle("/master/settings")).toBe(
+      "Pengaturan Bisnis",
+    );
+  });
+
+  it("mengambil judul Pengaturan untuk rute akun", () => {
+    expect(resolveCurrentPageTitle("/settings")).toBe("Pengaturan");
+    expect(isActiveNavigation("/settings", accountSettingsNavigation.href)).toBe(
+      true,
+    );
+  });
+
+  it("tidak mencampuradukkan Pengaturan akun dan Pengaturan Bisnis", () => {
+    expect(isActiveNavigation("/master/settings", "/settings")).toBe(false);
+    expect(isActiveNavigation("/settings", "/master/settings")).toBe(false);
+    expect(resolveCurrentPageTitle("/settings-bisnis")).toBe("BizManage");
   });
 
   it("memakai judul cadangan untuk rute di luar navigasi", () => {

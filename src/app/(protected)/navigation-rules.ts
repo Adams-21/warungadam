@@ -25,17 +25,17 @@ export const navigationGroups = [
       { label: "Produk & Varian", href: "/master/products" },
       { label: "Kemasan & Ukuran Paket", href: "/master/packaging" },
       { label: "Supplier", href: "/master/suppliers" },
-      { label: "Pengaturan Bisnis", href: "/settings" },
+      { label: "Pengaturan Bisnis", href: "/master/settings" },
     ],
   },
 ] as const;
 
-type NavigationHref = (typeof navigationGroups)[number]["items"][number]["href"];
+export const accountSettingsNavigation = {
+  label: "Pengaturan",
+  href: "/settings",
+} as const;
 
-export function isActiveNavigation(
-  pathname: string,
-  href: NavigationHref,
-): boolean {
+export function isActiveNavigation(pathname: string, href: string): boolean {
   if (href === "/dashboard") {
     return pathname === href;
   }
@@ -44,6 +44,10 @@ export function isActiveNavigation(
 }
 
 export function resolveCurrentPageTitle(pathname: string): string {
+  if (isActiveNavigation(pathname, accountSettingsNavigation.href)) {
+    return accountSettingsNavigation.label;
+  }
+
   for (const group of navigationGroups) {
     for (const item of group.items) {
       if (isActiveNavigation(pathname, item.href)) {

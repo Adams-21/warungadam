@@ -92,7 +92,7 @@ export function NewCustomerReturnForm({
   }, 0);
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form id="new-customer-return-form" action={formAction} className="space-y-5">
       <ActionMessage state={state} />
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -146,7 +146,7 @@ export function NewCustomerReturnForm({
         />
       </div>
 
-      <div className="space-y-3">
+      <div id="return-items-section" className="scroll-mt-36 space-y-3 sm:scroll-mt-32">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-foreground">Barang Retur</h3>
           <Button

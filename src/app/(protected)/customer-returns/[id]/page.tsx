@@ -1,10 +1,10 @@
 import { ReturnClaimStatus, ReturnFundStatus } from "@prisma/client";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Plus, SlidersHorizontal } from "lucide-react";
 import {
   Button,
   EmptyState,
-  PageHeading,
   Panel,
   StatusBadge,
   Table,
@@ -14,6 +14,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui";
+import { ScrollToSectionButton } from "@/components/scroll-to-section-button";
+import {
+  StickyActionHeader,
+  stickyPrimaryButtonClass,
+} from "@/components/sticky-action-header";
 import { toDateInputValue } from "@/lib/date-range";
 import { formatNumber, formatRupiah } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
@@ -132,22 +137,31 @@ export default async function CustomerReturnDetailPage({
 
   return (
     <>
-      <PageHeading
-        title={`Retur ${detail.return_number}`}
-        description={`Dibatalkan dari ${detail.original_sale_number ?? "transaksi tanpa referensi"} pada ${new Date(detail.return_date).toLocaleString("id-ID")}.`}
+      <StickyActionHeader
+        backHref="/customer-returns"
+        title={detail.return_number}
+        ariaLabel="Header aksi retur pelanggan"
+        badges={
+          <>
+            <StatusBadge status={detail.claim_status} />
+            <StatusBadge status={detail.fund_status} />
+          </>
+        }
         actions={
           <>
-            <Button
-              render={<Link href="/customer-returns" />}
-              variant="outline"
-            >
-              Kembali ke Daftar Retur
-            </Button>
+            <ScrollToSectionButton
+              targetId="update-status-section"
+              label="Update Status"
+              icon={<SlidersHorizontal className="size-4" />}
+            />
             <Button
               render={<Link href="/customer-returns/new" />}
               variant="default"
+              size="sm"
+              className={stickyPrimaryButtonClass}
             >
-              Catat Retur Baru
+              <Plus className="size-4" />
+              <span>Catat Retur Baru</span>
             </Button>
           </>
         }
@@ -202,7 +216,7 @@ export default async function CustomerReturnDetailPage({
         </Panel>
       </div>
 
-      <div className="mt-6">
+      <div id="update-status-section" className="mt-6 scroll-mt-36 sm:scroll-mt-32">
         <Panel title="Perbarui Status">
           <CustomerReturnStatusForms
             id={detail.id}

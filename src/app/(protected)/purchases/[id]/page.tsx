@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CreditCard, History, PackageCheck, Plus } from "lucide-react";
 import {
   Button,
   EmptyState,
-  PageHeading,
   Panel,
   StatusBadge,
   Table,
@@ -13,6 +13,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui";
+import { ScrollToSectionButton } from "@/components/scroll-to-section-button";
+import {
+  StickyActionHeader,
+  stickyPrimaryButtonClass,
+} from "@/components/sticky-action-header";
 import { resolvePaymentMethodLabel } from "@/components/shared/payment-method-helpers";
 import { formatNumber, formatRupiah } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
@@ -149,13 +154,83 @@ export default async function PurchaseDetailPage({
 
   return (
     <>
-      <PageHeading
-        title={`Pesanan ${purchase.purchase_number}`}
-        description="Pantau penerimaan barang, batch FIFO, dan pembayaran supplier."
+      <StickyActionHeader
+        backHref="/purchases"
+        title={purchase.purchase_number}
+        ariaLabel="Header aksi pesanan pembelian"
+        badges={
+          <>
+            <StatusBadge status={detail.status}>
+              {purchaseStatusLabel(detail.status)}
+            </StatusBadge>
+            <StatusBadge status={detail.payment_status}>
+              {paymentStatusLabel(detail.payment_status)}
+            </StatusBadge>
+          </>
+        }
         actions={
-          <Button render={<Link href="/purchases" />} variant="default">
-            Kembali ke Daftar
-          </Button>
+          <>
+            {canReceive && canPay ? (
+              <>
+                <ScrollToSectionButton
+                  targetId="receive-goods-section"
+                  label="Terima Barang"
+                  icon={<PackageCheck className="size-4" />}
+                />
+                <ScrollToSectionButton
+                  targetId="supplier-payment-section"
+                  label="Catat Pembayaran"
+                  icon={<CreditCard className="size-4" />}
+                  tone="primary"
+                />
+              </>
+            ) : canReceive ? (
+              <>
+                <ScrollToSectionButton
+                  targetId="purchase-history-section"
+                  label="Riwayat"
+                  icon={<History className="size-4" />}
+                />
+                <ScrollToSectionButton
+                  targetId="receive-goods-section"
+                  label="Terima Barang"
+                  icon={<PackageCheck className="size-4" />}
+                  tone="primary"
+                />
+              </>
+            ) : canPay ? (
+              <>
+                <ScrollToSectionButton
+                  targetId="purchase-history-section"
+                  label="Riwayat"
+                  icon={<History className="size-4" />}
+                />
+                <ScrollToSectionButton
+                  targetId="supplier-payment-section"
+                  label="Catat Pembayaran"
+                  icon={<CreditCard className="size-4" />}
+                  tone="primary"
+                />
+              </>
+            ) : (
+              <>
+                <ScrollToSectionButton
+                  targetId="purchase-history-section"
+                  label="Riwayat"
+                  icon={<History className="size-4" />}
+                />
+                <Button
+                  render={<Link href="/purchases/new" />}
+                  variant="default"
+                  size="sm"
+                  className={stickyPrimaryButtonClass}
+                >
+                  <Plus className="size-4" />
+                  <span>Pesanan Baru</span>
+                </Button>
+              </>
+            )}
+          </>
         }
       />
       <PurchaseTabs active="orders" />
@@ -272,32 +347,36 @@ export default async function PurchaseDetailPage({
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         {canReceive ? (
-          <Panel
-            title="Terima Barang"
-            description="Penerimaan membuat batch FIFO baru dan mencatat mutasi stok masuk."
-          >
-            <ReceiveGoodsForm
-              items={itemViews}
-              purchaseId={purchase.id}
-              today={today}
-            />
-          </Panel>
+          <div id="receive-goods-section" className="scroll-mt-36 sm:scroll-mt-32">
+            <Panel
+              title="Terima Barang"
+              description="Penerimaan membuat batch FIFO baru dan mencatat mutasi stok masuk."
+            >
+              <ReceiveGoodsForm
+                items={itemViews}
+                purchaseId={purchase.id}
+                today={today}
+              />
+            </Panel>
+          </div>
         ) : null}
         {canPay ? (
-          <Panel
-            title="Catat Pembayaran Supplier"
-            description={`Sisa tagihan ${formatRupiah(detail.remaining_amount)}.`}
-          >
-            <SupplierPaymentForm
-              purchaseId={purchase.id}
-              remainingAmount={detail.remaining_amount}
-              today={today}
-            />
-          </Panel>
+          <div id="supplier-payment-section" className="scroll-mt-36 sm:scroll-mt-32">
+            <Panel
+              title="Catat Pembayaran Supplier"
+              description={`Sisa tagihan ${formatRupiah(detail.remaining_amount)}.`}
+            >
+              <SupplierPaymentForm
+                purchaseId={purchase.id}
+                remainingAmount={detail.remaining_amount}
+                today={today}
+              />
+            </Panel>
+          </div>
         ) : null}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div id="purchase-history-section" className="mt-6 grid scroll-mt-36 gap-6 sm:scroll-mt-32 lg:grid-cols-2">
         <Panel title="Riwayat Penerimaan">
           {goodsReceiptViews.length === 0 ? (
             <EmptyState compact title="Belum ada penerimaan" />

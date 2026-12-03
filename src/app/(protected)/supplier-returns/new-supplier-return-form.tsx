@@ -82,7 +82,7 @@ export function NewSupplierReturnForm({
   }
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form id="new-supplier-return-form" action={formAction} className="space-y-5">
       <ActionMessage state={state} />
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -177,7 +177,7 @@ export function NewSupplierReturnForm({
         />
       </div>
 
-      <div className="space-y-3">
+      <div id="supplier-return-items-section" className="scroll-mt-36 space-y-3 sm:scroll-mt-32">
         <h3 className="text-sm font-semibold text-foreground">Barang Diretur</h3>
         {rows.length === 0 ? (
           <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">

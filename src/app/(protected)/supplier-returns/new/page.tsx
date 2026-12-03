@@ -1,10 +1,14 @@
-import Link from "next/link";
+import { Check, Package } from "lucide-react";
 import {
   Button,
   EmptyState,
-  PageHeading,
   Panel,
 } from "@/components/ui";
+import { ScrollToSectionButton } from "@/components/scroll-to-section-button";
+import {
+  StickyActionHeader,
+  stickyPrimaryButtonClass,
+} from "@/components/sticky-action-header";
 import { prisma } from "@/lib/prisma";
 import { SupplierReturnResolution } from "@prisma/client";
 import { NewSupplierReturnForm } from "../new-supplier-return-form";
@@ -76,22 +80,38 @@ export default async function NewSupplierReturnPage() {
     }))
     .filter((purchase) => purchase.items.length > 0);
 
+  const hasForm = purchaseViews.length > 0;
+
   return (
     <>
-      <PageHeading
+      <StickyActionHeader
+        backHref="/supplier-returns"
         title="Retur Supplier Baru"
-        description="Kurangi batch penerimaan asal dan pilih penyelesaian: potong tagihan, pengembalian dana, atau barang pengganti."
+        ariaLabel="Header aksi retur supplier baru"
         actions={
-          <Button
-            render={<Link href="/supplier-returns" />}
-            variant="outline"
-          >
-            Kembali ke Daftar Retur Supplier
-          </Button>
+          hasForm ? (
+            <>
+              <ScrollToSectionButton
+                targetId="supplier-return-items-section"
+                label="Barang Diretur"
+                icon={<Package className="size-4" />}
+              />
+              <Button
+                type="submit"
+                form="new-supplier-return-form"
+                variant="default"
+                size="sm"
+                className={stickyPrimaryButtonClass}
+              >
+                <Check className="size-4" />
+                <span>Simpan Retur</span>
+              </Button>
+            </>
+          ) : undefined
         }
       />
       <Panel title="Formulir Retur Supplier">
-        {purchaseViews.length === 0 ? (
+        {!hasForm ? (
           <EmptyState
             compact
             title="Belum ada penerimaan yang dapat diretur"

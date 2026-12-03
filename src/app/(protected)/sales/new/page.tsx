@@ -1,4 +1,3 @@
-import { PageHeading, Panel } from "@/components/ui";
 import { prisma } from "@/lib/prisma";
 import { NewSaleForm } from "./new-sale-form";
 import type {
@@ -134,24 +133,13 @@ export default async function NewSalePage() {
   );
 
   return (
-    <>
-      <PageHeading
-        title="Catat Penjualan"
-        description="Simpan transaksi, alokasikan FIFO, potong stok produk dan kemasan, lalu hitung HPP otomatis."
-      />
-      <Panel
-        title="Detail Transaksi"
-        description="Stok dipotong sekali saat transaksi disimpan dengan status Selesai."
-      >
-        <NewSaleForm
-          channels={channelViews}
-          variants={variantViews}
-          packageSizes={sizeViews}
-          materials={materialViews}
-          adminFeeRate={Number(settings?.default_admin_fee_rate ?? 22)}
-          today={new Date().toISOString().slice(0, 10)}
-        />
-      </Panel>
-    </>
+    <NewSaleForm
+      channels={channelViews}
+      variants={variantViews}
+      packageSizes={sizeViews}
+      materials={materialViews}
+      adminFeeRate={Number(settings?.default_admin_fee_rate ?? 22)}
+      today={new Date().toISOString().slice(0, 10)}
+    />
   );
 }

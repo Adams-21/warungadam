@@ -1,4 +1,10 @@
-import { PageHeading, Panel } from "@/components/ui";
+import { Check, Package } from "lucide-react";
+import { Button, Panel } from "@/components/ui";
+import { ScrollToSectionButton } from "@/components/scroll-to-section-button";
+import {
+  StickyActionHeader,
+  stickyPrimaryButtonClass,
+} from "@/components/sticky-action-header";
 import { prisma } from "@/lib/prisma";
 import { NewPurchaseForm } from "./new-purchase-form";
 import { PurchaseTabs } from "../purchase-tabs";
@@ -34,9 +40,29 @@ export default async function NewPurchasePage() {
 
   return (
     <>
-      <PageHeading
+      <StickyActionHeader
+        backHref="/purchases"
         title="Pesanan Pembelian Baru"
-        description="Catat supplier, tipe pembayaran, dan daftar produk yang dipesan."
+        ariaLabel="Header aksi pesanan pembelian baru"
+        actions={
+          <>
+            <ScrollToSectionButton
+              targetId="purchase-items-section"
+              label="Daftar Item"
+              icon={<Package className="size-4" />}
+            />
+            <Button
+              type="submit"
+              form="new-purchase-form"
+              variant="default"
+              size="sm"
+              className={stickyPrimaryButtonClass}
+            >
+              <Check className="size-4" />
+              <span>Simpan Pesanan</span>
+            </Button>
+          </>
+        }
       />
       <PurchaseTabs active="orders" />
       <Panel title="Detail Pesanan" description="Total dihitung otomatis dari jumlah dan harga satuan.">

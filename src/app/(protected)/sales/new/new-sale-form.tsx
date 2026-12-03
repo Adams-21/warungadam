@@ -3,11 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Check,
   ChevronDownIcon,
   ChevronUpIcon,
   MinusIcon,
   PlusIcon,
   SearchIcon,
+  ShoppingBag,
   Trash2Icon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -19,6 +21,11 @@ import {
   Label,
   Panel,
 } from "@/components/ui";
+import { ScrollToSectionButton } from "@/components/scroll-to-section-button";
+import {
+  StickyActionHeader,
+  stickyPrimaryButtonClass,
+} from "@/components/sticky-action-header";
 import { SelectField } from "@/components/select-field";
 import { PaymentMethodSelector } from "@/components/shared/payment-method-selector";
 import { validatePaymentMethodValue } from "@/components/shared/payment-method-helpers";
@@ -267,8 +274,51 @@ export function NewSaleForm({
   const itemCount = rows.reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
 
   return (
-    <form action={formAction} className="space-y-4 sm:space-y-6">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-6">
+    <form action={formAction}>
+      <StickyActionHeader
+        backHref="/sales"
+        title="Catat Penjualan"
+        ariaLabel="Header aksi kasir penjualan"
+        badges={
+          <Badge
+            variant="outline"
+            className="border-blue-200 bg-blue-50 text-blue-700 tabular-nums"
+          >
+            {formatNumber(itemCount, 4)} item · {formatRupiah(totalRevenue)}
+          </Badge>
+        }
+        actions={
+          <>
+            <ScrollToSectionButton
+              targetId="sale-cart-section"
+              label="Keranjang & Bayar"
+              icon={<ShoppingBag className="size-4" />}
+            />
+            <Button
+              type="submit"
+              variant="default"
+              size="sm"
+              disabled={submitDisabled}
+              className={stickyPrimaryButtonClass}
+            >
+              <Check className="size-4" />
+              <span>
+                {pending
+                  ? "Menyimpan..."
+                  : navigating
+                    ? "Mengalihkan..."
+                    : "Simpan Transaksi"}
+              </span>
+            </Button>
+          </>
+        }
+      />
+      <Panel
+        title="Detail Transaksi"
+        description="Stok dipotong sekali saat transaksi disimpan dengan status Selesai."
+      >
+        <div className="space-y-4 sm:space-y-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-6">
         <section className="min-w-0 md:col-span-6">
           <Panel
             title="Katalog Produk Cepat"
@@ -342,7 +392,10 @@ export function NewSaleForm({
           </Panel>
         </section>
 
-        <aside className="min-w-0 self-start md:col-span-6 md:sticky md:top-20">
+        <aside
+          id="sale-cart-section"
+          className="min-w-0 self-start scroll-mt-36 md:col-span-6 md:sticky md:top-36"
+        >
           <Panel
             title="Keranjang & Pembayaran"
             description="Pilih kanal, susun item, lalu selesaikan transaksi."
@@ -831,7 +884,9 @@ export function NewSaleForm({
             <ActionMessage state={state} />
           </Panel>
         </aside>
-      </div>
+        </div>
+        </div>
+      </Panel>
     </form>
   );
 }

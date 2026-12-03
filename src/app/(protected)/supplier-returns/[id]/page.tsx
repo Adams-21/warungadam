@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Package, Plus } from "lucide-react";
 import {
   Button,
-  PageHeading,
   Panel,
   StatusBadge,
   Table,
@@ -12,6 +12,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui";
+import { ScrollToSectionButton } from "@/components/scroll-to-section-button";
+import {
+  StickyActionHeader,
+  stickyPrimaryButtonClass,
+} from "@/components/sticky-action-header";
 import { formatNumber, formatRupiah } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { uuidSchema } from "@/lib/schemas";
@@ -92,16 +97,28 @@ export default async function SupplierReturnDetailPage({
 
   return (
     <>
-      <PageHeading
-        title={`Retur Supplier ${detail.return_number}`}
-        description={`Dari pembelian ${detail.purchase_number} · ${detail.supplier_name}.`}
+      <StickyActionHeader
+        backHref="/supplier-returns"
+        title={detail.return_number}
+        ariaLabel="Header aksi retur supplier"
+        badges={<StatusBadge status={detail.resolution_type} />}
         actions={
-          <Button
-            render={<Link href="/supplier-returns" />}
-            variant="outline"
-          >
-            Kembali ke Daftar Retur Supplier
-          </Button>
+          <>
+            <ScrollToSectionButton
+              targetId="supplier-return-items"
+              label="Barang Diretur"
+              icon={<Package className="size-4" />}
+            />
+            <Button
+              render={<Link href="/supplier-returns/new" />}
+              variant="default"
+              size="sm"
+              className={stickyPrimaryButtonClass}
+            >
+              <Plus className="size-4" />
+              <span>Retur Baru</span>
+            </Button>
+          </>
         }
       />
 
@@ -129,7 +146,7 @@ export default async function SupplierReturnDetailPage({
         </Panel>
       </div>
 
-      <div className="mt-6">
+      <div id="supplier-return-items" className="mt-6 scroll-mt-36 sm:scroll-mt-32">
         <Panel title="Barang Diretur">
           <Table className="min-w-full divide-y divide-border">
             <TableHeader className="bg-muted">

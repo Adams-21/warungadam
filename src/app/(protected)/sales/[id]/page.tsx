@@ -1,9 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SlidersHorizontal } from "lucide-react";
 import {
-  Button,
   EmptyState,
-  PageHeading,
   Panel,
   StatusBadge,
   Table,
@@ -13,6 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui";
+import { ScrollToSectionButton } from "@/components/scroll-to-section-button";
+import { StickyActionHeader } from "@/components/sticky-action-header";
 import { formatNumber, formatRupiah } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { uuidSchema } from "@/lib/schemas";
@@ -202,7 +202,6 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
     })),
   };
 
-
   const hasDiscount = detail.discount_amount > 0;
   const hasAdditionalFee = detail.additional_fee_amount > 0;
   const additionalFeeRowLabel = additionalFeeLabel(detail.additional_fee_note);
@@ -228,20 +227,34 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
 
   return (
     <>
-      <div className="print:hidden">
-        <PageHeading
-          title={`Transaksi ${detail.transaction_number}`}
-          description="Detail internal transaksi dan nota cetak untuk pelanggan."
-          actions={
-            <>
-              <Button render={<Link href="/sales" />} variant="default">
-                Kembali ke Daftar
-              </Button>
-              <PrintSaleButton />
-            </>
-          }
-        />
-      </div>
+      <StickyActionHeader
+        backHref="/sales"
+        title={detail.transaction_number}
+        ariaLabel="Header aksi transaksi"
+        badges={
+          <>
+            <StatusBadge status={detail.order_status}>
+              {saleOrderStatusLabel(detail.order_status)}
+            </StatusBadge>
+            <StatusBadge status={detail.payment_status}>
+              {salePaymentStatusLabel(detail.payment_status)}
+            </StatusBadge>
+            <StatusBadge status={detail.settlement_status}>
+              {saleSettlementStatusLabel(detail.settlement_status)}
+            </StatusBadge>
+          </>
+        }
+        actions={
+          <>
+            <ScrollToSectionButton
+              targetId="update-status-section"
+              label="Update Status"
+              icon={<SlidersHorizontal className="size-4" />}
+            />
+            <PrintSaleButton />
+          </>
+        }
+      />
 
       <div className="flex flex-col gap-6">
         <Panel
@@ -458,8 +471,8 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
                 {formatRupiah(detail.total_amount)}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Subtotal {formatRupiah(detail.subtotal_amount)} A� Diskon{" "}
-                {formatRupiah(detail.discount_amount)} A� Tambahan{" "}
+                Subtotal {formatRupiah(detail.subtotal_amount)} · Diskon{" "}
+                {formatRupiah(detail.discount_amount)} · Tambahan{" "}
                 {formatRupiah(detail.additional_fee_amount)}
               </p>
             </Panel>
@@ -484,19 +497,21 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
             </Panel>
           </div>
 
-          <Panel
-            title="Update Status & Pembayaran"
-            description="Perubahan status dan metode bayar tercatat otomatis pada riwayat transaksi."
-          >
-            <SalePaymentPanel
-              saleId={detail.id}
-              orderStatus={detail.order_status}
-              paymentStatus={detail.payment_status}
-              paymentMethod={detail.payment_method}
-              settlementStatus={detail.settlement_status}
-              isStockDeducted={detail.is_stock_deducted}
-            />
-          </Panel>
+          <div id="update-status-section" className="scroll-mt-36 sm:scroll-mt-32">
+            <Panel
+              title="Update Status & Pembayaran"
+              description="Perubahan status dan metode bayar tercatat otomatis pada riwayat transaksi."
+            >
+              <SalePaymentPanel
+                saleId={detail.id}
+                orderStatus={detail.order_status}
+                paymentStatus={detail.payment_status}
+                paymentMethod={detail.payment_method}
+                settlementStatus={detail.settlement_status}
+                isStockDeducted={detail.is_stock_deducted}
+              />
+            </Panel>
+          </div>
 
           <div className="rounded-xl border border-border bg-card shadow-xs">
             <Table>
@@ -521,11 +536,11 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
                             key={allocation.batch_id}
                             className="text-xs text-muted-foreground"
                           >
-                            Batch {allocation.batch_id.slice(0, 8)} A�{" "}
+                            Batch {allocation.batch_id.slice(0, 8)} ·{" "}
                             {new Date(allocation.received_at).toLocaleDateString(
                               "id-ID",
                             )}{" "}
-                            A� {formatNumber(allocation.allocated_qty, 4)} A-{" "}
+                            · {formatNumber(allocation.allocated_qty, 4)} ×{" "}
                             {formatRupiah(allocation.batch_unit_cost)} ={" "}
                             {formatRupiah(allocation.subtotal_hpp)}
                           </p>
@@ -584,7 +599,7 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
                           <span className="block text-xs text-muted-foreground">
                             Hitung {formatRupiah(usage.calculated_hpp)}
                             {usage.adjusted_hpp !== null
-                              ? ` A� Disesuaikan ${formatRupiah(usage.adjusted_hpp)}`
+                              ? ` · Disesuaikan ${formatRupiah(usage.adjusted_hpp)}`
                               : ""}
                           </span>
                         </TableCell>
@@ -611,7 +626,7 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
                           ? `${saleStatusHistoryLabel(
                               history.status_group,
                               history.old_status,
-                            )} �+' `
+                            )} → `
                           : ""}
                         {saleStatusHistoryLabel(
                           history.status_group,

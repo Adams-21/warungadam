@@ -1,10 +1,14 @@
-import Link from "next/link";
+import { Check, Package } from "lucide-react";
 import {
   Button,
   EmptyState,
-  PageHeading,
   Panel,
 } from "@/components/ui";
+import { ScrollToSectionButton } from "@/components/scroll-to-section-button";
+import {
+  StickyActionHeader,
+  stickyPrimaryButtonClass,
+} from "@/components/sticky-action-header";
 import { prisma } from "@/lib/prisma";
 import { NewCustomerReturnForm } from "./new-customer-return-form";
 import type { CustomerReturnSaleView, CustomerReturnVariantView } from "../types";
@@ -116,22 +120,38 @@ export default async function NewCustomerReturnPage() {
     latest_unit_cost: latestCostByVariant.get(variant.id) ?? 0,
   }));
 
+  const hasForm = saleViews.length > 0 || variantViews.length > 0;
+
   return (
     <div className="space-y-6">
-      <PageHeading
+      <StickyActionHeader
+        backHref="/customer-returns"
         title="Retur Pelanggan Baru"
-        description="Barang layak jual kembali ke batch asal secara LIFO, sedangkan barang rusak masuk stok rusak."
+        ariaLabel="Header aksi retur pelanggan baru"
         actions={
-          <Button
-            render={<Link href="/customer-returns" />}
-            variant="outline"
-          >
-            Kembali ke Daftar Retur
-          </Button>
+          hasForm ? (
+            <>
+              <ScrollToSectionButton
+                targetId="return-items-section"
+                label="Barang Retur"
+                icon={<Package className="size-4" />}
+              />
+              <Button
+                type="submit"
+                form="new-customer-return-form"
+                variant="default"
+                size="sm"
+                className={stickyPrimaryButtonClass}
+              >
+                <Check className="size-4" />
+                <span>Simpan Retur</span>
+              </Button>
+            </>
+          ) : undefined
         }
       />
       <Panel title="Formulir Retur">
-        {saleViews.length === 0 && variantViews.length === 0 ? (
+        {!hasForm ? (
           <EmptyState
             compact
             title="Belum ada data yang dapat diretur"

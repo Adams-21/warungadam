@@ -80,7 +80,7 @@ export function NewPurchaseForm({
   }, 0);
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form id="new-purchase-form" action={formAction} className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2">
         <div>
           <Label htmlFor="supplier_id" className="text-sm font-medium">
@@ -153,7 +153,10 @@ export function NewPurchaseForm({
         <textarea id="notes" name="notes" rows={2} className={inputClass} />
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border">
+      <div
+        id="purchase-items-section"
+        className="scroll-mt-36 overflow-hidden rounded-xl border border-border sm:scroll-mt-32"
+      >
         <Table>
           <TableHeader className="bg-muted">
             <TableRow className="hover:bg-muted/60">

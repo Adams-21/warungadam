@@ -382,6 +382,7 @@ export default async function DashboardPage({
       <Panel
         title="Filter Periode"
         description={`Periode ${fromValue} s/d ${toValue} · tren ${granularity === "daily" ? "harian" : "bulanan"}`}
+        className="card-filter-accent"
       >
         <DashboardFilter
           from={fromValue}
@@ -407,6 +408,7 @@ export default async function DashboardPage({
         <Panel
           title="Tren Penjualan vs Laba"
           description="Perbandingan total penjualan, laba kotor, dan laba bersih periode terpilih."
+          className="card-saas"
         >
           <DashboardChart points={trendPoints} granularity={granularity} />
         </Panel>
@@ -416,6 +418,7 @@ export default async function DashboardPage({
         <Panel
           title="Peringatan Stok Menipis"
           description="Produk dan kemasan dengan stok di bawah atau sama dengan batas minimum."
+          className="card-saas"
         >
           <div className="mb-4 flex justify-end">
             <Button render={<Link href="/purchases/new" />} variant="outline">
@@ -497,6 +500,7 @@ export default async function DashboardPage({
         <Panel
           title="Tagihan Supplier"
           description={`${formatNumber(dashboard.overdue_bills.length)} jatuh tempo · ${formatNumber(dashboard.unpaid_bills.length)} belum lunas.`}
+          className="card-saas"
         >
           {dashboard.unpaid_bills.length === 0 ? (
             <EmptyState
@@ -548,6 +552,7 @@ export default async function DashboardPage({
         <Panel
           title="5 Transaksi Penjualan Terakhir"
           description={`Transaksi aktif pada periode ${fromValue} s/d ${toValue}.`}
+          className="card-saas"
         >
           {dashboard.recent_sales.length === 0 ? (
             <EmptyState
@@ -598,7 +603,7 @@ export default async function DashboardPage({
           )}
         </Panel>
 
-        <Panel title="Informasi Bisnis & Sesi Aktif">
+        <Panel title="Informasi Bisnis & Sesi Aktif" className="card-saas">
           <dl className="space-y-3 text-sm">
             <div>
               <dt className="text-muted-foreground">Nama bisnis</dt>

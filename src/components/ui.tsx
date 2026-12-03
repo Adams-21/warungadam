@@ -74,7 +74,7 @@ export function StatCard({
   const valueTone = "text-foreground";
 
   return (
-    <Card data-tone={tone} className="border-border bg-card shadow-xs">
+    <Card data-tone={tone} className="card-saas">
       <CardHeader className="flex flex-row items-center justify-between gap-2">
         <CardTitle className="text-sm font-medium tracking-tight text-muted-foreground">
           {label}

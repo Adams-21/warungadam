@@ -243,10 +243,68 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
+      <div className="flex flex-col gap-6">
+        <Panel
+          title="Detail Internal"
+          description="Informasi operasional ini tidak ikut tercetak pada nota pelanggan."
+          className="card-saas print:hidden"
+        >
+          <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Petugas
+              </dt>
+              <dd className="mt-1 text-sm text-foreground">{detail.created_by}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                No. Eksternal
+              </dt>
+              <dd className="mt-1 text-sm text-foreground">
+                {detail.external_order_number || "-"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Ukuran Paket
+              </dt>
+              <dd className="mt-1 text-sm text-foreground">
+                {detail.package_size_name}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Status
+              </dt>
+              <dd className="mt-1 flex flex-wrap gap-2">
+                <StatusBadge status={detail.order_status}>
+                  {saleOrderStatusLabel(detail.order_status)}
+                </StatusBadge>
+                <StatusBadge status={detail.payment_status}>
+                  {salePaymentStatusLabel(detail.payment_status)}
+                </StatusBadge>
+                <StatusBadge status={detail.settlement_status}>
+                  {saleSettlementStatusLabel(detail.settlement_status)}
+                </StatusBadge>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Stok Produk
+              </dt>
+              <dd className="mt-1">
+                <StatusBadge
+                  status={detail.is_stock_deducted ? "Sudah dipotong" : "Belum dipotong"}
+                  tone={detail.is_stock_deducted ? "success" : "warning"}
+                />
+              </dd>
+            </div>
+          </dl>
+        </Panel>
+
         <section
           aria-label="Nota penjualan"
-          className="order-1 mx-auto w-full max-w-[380px] bg-white p-4 font-mono text-xs leading-relaxed text-neutral-900 shadow-lg shadow-black/5 sm:p-5 print:w-full print:max-w-none print:p-0 print:shadow-none lg:order-none lg:col-span-5 lg:col-start-8 lg:sticky lg:top-20 lg:self-start"
+          className="mx-auto w-full max-w-md bg-white p-4 font-mono text-xs leading-relaxed text-neutral-900 shadow-lg shadow-black/5 sm:p-5 print:w-full print:max-w-none print:p-0 print:shadow-none"
         >
           <header className="text-center">
             <p className="break-words text-sm font-bold uppercase tracking-wide">
@@ -393,72 +451,15 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
           </footer>
         </section>
 
-        <div className="order-2 space-y-4 print:hidden lg:order-none lg:col-span-7 lg:col-start-1 lg:space-y-6">
-          <Panel
-            title="Detail Internal"
-            description="Informasi operasional ini tidak ikut tercetak pada nota pelanggan."
-          >
-            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Petugas
-                </dt>
-                <dd className="mt-1 text-sm text-foreground">{detail.created_by}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  No. Eksternal
-                </dt>
-                <dd className="mt-1 text-sm text-foreground">
-                  {detail.external_order_number || "-"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Ukuran Paket
-                </dt>
-                <dd className="mt-1 text-sm text-foreground">
-                  {detail.package_size_name}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Status
-                </dt>
-                <dd className="mt-1 flex flex-wrap gap-2">
-                  <StatusBadge status={detail.order_status}>
-                    {saleOrderStatusLabel(detail.order_status)}
-                  </StatusBadge>
-                  <StatusBadge status={detail.payment_status}>
-                    {salePaymentStatusLabel(detail.payment_status)}
-                  </StatusBadge>
-                  <StatusBadge status={detail.settlement_status}>
-                    {saleSettlementStatusLabel(detail.settlement_status)}
-                  </StatusBadge>
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Stok Produk
-                </dt>
-                <dd className="mt-1">
-                  <StatusBadge
-                    status={detail.is_stock_deducted ? "Sudah dipotong" : "Belum dipotong"}
-                    tone={detail.is_stock_deducted ? "success" : "warning"}
-                  />
-                </dd>
-              </div>
-            </dl>
-          </Panel>
-
+        <div className="space-y-4 print:hidden lg:space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Panel title="Penjualan Bruto">
               <p className="text-xl font-semibold text-foreground">
                 {formatRupiah(detail.total_amount)}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Subtotal {formatRupiah(detail.subtotal_amount)} · Diskon{" "}
-                {formatRupiah(detail.discount_amount)} · Tambahan{" "}
+                Subtotal {formatRupiah(detail.subtotal_amount)} A� Diskon{" "}
+                {formatRupiah(detail.discount_amount)} A� Tambahan{" "}
                 {formatRupiah(detail.additional_fee_amount)}
               </p>
             </Panel>
@@ -497,7 +498,7 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
             />
           </Panel>
 
-          <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
+          <div className="rounded-xl border border-border bg-card shadow-xs">
             <Table>
               <TableHeader className="bg-muted">
                 <TableRow className="hover:bg-muted/60">
@@ -520,11 +521,11 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
                             key={allocation.batch_id}
                             className="text-xs text-muted-foreground"
                           >
-                            Batch {allocation.batch_id.slice(0, 8)} ·{" "}
+                            Batch {allocation.batch_id.slice(0, 8)} A�{" "}
                             {new Date(allocation.received_at).toLocaleDateString(
                               "id-ID",
                             )}{" "}
-                            · {formatNumber(allocation.allocated_qty, 4)} ×{" "}
+                            A� {formatNumber(allocation.allocated_qty, 4)} A-{" "}
                             {formatRupiah(allocation.batch_unit_cost)} ={" "}
                             {formatRupiah(allocation.subtotal_hpp)}
                           </p>
@@ -583,7 +584,7 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
                           <span className="block text-xs text-muted-foreground">
                             Hitung {formatRupiah(usage.calculated_hpp)}
                             {usage.adjusted_hpp !== null
-                              ? ` · Disesuaikan ${formatRupiah(usage.adjusted_hpp)}`
+                              ? ` A� Disesuaikan ${formatRupiah(usage.adjusted_hpp)}`
                               : ""}
                           </span>
                         </TableCell>
@@ -610,7 +611,7 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
                           ? `${saleStatusHistoryLabel(
                               history.status_group,
                               history.old_status,
-                            )} → `
+                            )} �+' `
                           : ""}
                         {saleStatusHistoryLabel(
                           history.status_group,

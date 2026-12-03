@@ -20,8 +20,8 @@ export default async function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted px-4">
-      <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 shadow-xs">
+    <main className="bg-batik-login flex min-h-screen items-center justify-center px-4">
+      <div className="card-login-glass w-full max-w-sm rounded-xl p-8">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           BizManage
         </h1>

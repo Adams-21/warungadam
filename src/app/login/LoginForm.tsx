@@ -24,7 +24,7 @@ export function LoginForm() {
           type="text"
           autoComplete="username"
           required
-          className="mt-1 h-10 bg-card"
+          className="mt-1 h-10 bg-white/90"
         />
       </div>
       <div>
@@ -40,7 +40,7 @@ export function LoginForm() {
           type="password"
           autoComplete="current-password"
           required
-          className="mt-1 h-10 bg-card"
+          className="mt-1 h-10 bg-white/90"
         />
       </div>
       {state.error ? (

@@ -179,7 +179,7 @@ export function SidebarNav({
           <UserBadge username={username} role={role} />
         </header>
 
-        <main className="mx-auto w-full max-w-[1600px] flex-1 px-3 py-4 print:p-0 sm:px-6 sm:py-6 lg:px-8">
+        <main className="bg-main-canvas mx-auto w-full max-w-[1600px] flex-1 px-3 py-4 print:p-0 sm:px-6 sm:py-6 lg:px-8">
           {children}
         </main>
       </div>

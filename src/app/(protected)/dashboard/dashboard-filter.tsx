@@ -1,5 +1,7 @@
 "use client";
 
+import { Filter } from "lucide-react";
+import { cn } from "cn";
 import {
   Button,
   DateRangeFields,
@@ -9,6 +11,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  secondaryButtonClass,
 } from "@/components/ui";
 import { useState } from "react";
 
@@ -53,8 +56,13 @@ export function DashboardFilter({
         </Select>
       </div>
       <div className="flex items-end">
-        <Button type="submit" variant="default" className="w-full">
-          Terapkan Filter
+        <Button
+          type="submit"
+          variant="outline"
+          className={cn(secondaryButtonClass, "h-10 w-full")}
+        >
+          <Filter className="size-4" />
+          <span>Terapkan Filter</span>
         </Button>
       </div>
     </form>

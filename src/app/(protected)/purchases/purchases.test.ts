@@ -16,6 +16,7 @@ import {
   SUPPLIER_PAYMENT_STATUS,
   validatePurchaseDueDate,
   validatePurchaseLines,
+  validatePurchaseQuickPaidOff,
   validateReceivedQty,
   validateSupplierPayment,
   type FifoBatch,
@@ -295,6 +296,27 @@ describe("Supplier Payment", () => {
     expect(
       resolveSupplierPaymentTotals(BigInt(100000), BigInt(-5000)).paid_amount,
     ).toBe(BigInt(0));
+  });
+
+  it("memvalidasi pintasan Tandai Lunas pesanan pembelian", () => {
+    expect(
+      validatePurchaseQuickPaidOff({
+        status: "Dikonfirmasi",
+        remaining_amount: BigInt(50000),
+      }),
+    ).toBeNull();
+    expect(
+      validatePurchaseQuickPaidOff({
+        status: "Dibatalkan",
+        remaining_amount: BigInt(50000),
+      }),
+    ).toContain("dibatalkan");
+    expect(
+      validatePurchaseQuickPaidOff({
+        status: "Diterima_seluruhnya",
+        remaining_amount: BigInt(0),
+      }),
+    ).toContain("sudah lunas");
   });
 });
 

@@ -1,11 +1,14 @@
 "use client";
 
+import { Check, SlidersHorizontal } from "lucide-react";
 import {
   ActionMessage,
   Button,
   Input,
   Label,
   SubmitButton,
+  primaryButtonClass,
+  secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { EMPTY_ACTION_STATE } from "@/lib/action-state";
@@ -34,7 +37,7 @@ function ModalFrame({
       role="dialog"
       aria-modal="true"
     >
-      <Button
+      <button
         type="button"
         aria-label="Tutup"
         onClick={onClose}
@@ -48,7 +51,13 @@ function ModalFrame({
               <p className="mt-1 text-sm text-muted-foreground">{description}</p>
             ) : null}
           </div>
-          <Button type="button" variant="outline" size="sm" onClick={onClose}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className={secondaryButtonClass}
+            onClick={onClose}
+          >
             Tutup
           </Button>
         </div>
@@ -71,8 +80,14 @@ export function StockAdjustmentModal({
 
   return (
     <>
-      <Button type="button" variant="default" onClick={() => setOpen(true)}>
-        Penyesuaian Stok
+      <Button
+        type="button"
+        variant="default"
+        className={primaryButtonClass}
+        onClick={() => setOpen(true)}
+      >
+        <SlidersHorizontal className="size-4" />
+        <span>Penyesuaian Stok</span>
       </Button>
 
       <ModalFrame
@@ -169,13 +184,19 @@ export function StockAdjustmentModal({
 
           <ActionMessage state={state} />
           <div className="flex items-center gap-3">
-            <SubmitButton pending={pending} variant="default">
-              Simpan Penyesuaian
+            <SubmitButton
+              pending={pending}
+              variant="default"
+              className={primaryButtonClass}
+            >
+              <Check className="size-4" />
+              <span>Simpan Penyesuaian</span>
             </SubmitButton>
             <Button
               type="button"
               variant="outline"
               size="sm"
+              className={secondaryButtonClass}
               onClick={() => setOpen(false)}
             >
               Batal

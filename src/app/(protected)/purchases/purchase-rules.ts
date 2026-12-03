@@ -282,6 +282,19 @@ export type SupplierPaymentResult = {
   payment_status: SupplierPaymentStatus;
 };
 
+export function validatePurchaseQuickPaidOff(purchase: {
+  status: string;
+  remaining_amount: bigint;
+}): string | null {
+  if (purchase.status === "Dibatalkan") {
+    return "Pesanan dibatalkan tidak dapat ditandai lunas.";
+  }
+  if (purchase.remaining_amount <= BigInt(0)) {
+    return "Tagihan pesanan ini sudah lunas.";
+  }
+  return null;
+}
+
 export function validateSupplierPayment(
   purchase: PurchasePaymentState,
   amount: bigint,

@@ -1,3 +1,4 @@
+import { Filter } from "lucide-react";
 import {
   Button,
   Card,
@@ -12,6 +13,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { formatNumber, formatRupiah } from "@/lib/format";
@@ -496,8 +498,14 @@ export default async function InventoryPage({
                 to={toInputDate(toDate)}
               />
               <div className="flex items-end md:col-span-5">
-                <Button type="submit" variant="outline" size="sm">
-                  Filter
+                <Button
+                  type="submit"
+                  variant="outline"
+                  size="sm"
+                  className={secondaryButtonClass}
+                >
+                  <Filter className="size-4" />
+                  <span>Filter</span>
                 </Button>
               </div>
             </form>

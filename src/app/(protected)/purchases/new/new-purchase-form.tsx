@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
-import { Trash2Icon } from "lucide-react";
+import { Check, Plus, Trash2Icon } from "lucide-react";
 import {
   ActionMessage,
   Button,
@@ -15,6 +15,8 @@ import {
   TableHeader,
   TableRow,
   inputClass,
+  primaryButtonClass,
+  secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { EMPTY_ACTION_STATE } from "@/lib/action-state";
@@ -248,14 +250,24 @@ export function NewPurchaseForm({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Button type="button" variant="outline" size="sm" onClick={addRow}>
-            Tambah Item
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className={secondaryButtonClass}
+            onClick={addRow}
+          >
+            <Plus className="size-4" />
+            <span>Tambah Item</span>
           </Button>
           <span className="text-sm font-medium">
             Total: {formatRupiah(Math.round(estimatedTotal))}
           </span>
         </div>
-        <SubmitButton pending={pending}>Simpan Pesanan</SubmitButton>
+        <SubmitButton pending={pending} className={primaryButtonClass}>
+          <Check className="size-4" />
+          <span>Simpan Pesanan</span>
+        </SubmitButton>
       </div>
 
       <ActionMessage state={state} />

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { SlidersHorizontal } from "lucide-react";
+import { BadgeCheck, SlidersHorizontal } from "lucide-react";
 import {
   EmptyState,
   Panel,
@@ -11,11 +11,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui";
+import { QuickActionButton } from "@/components/quick-action-button";
 import { ScrollToSectionButton } from "@/components/scroll-to-section-button";
 import { StickyActionHeader } from "@/components/sticky-action-header";
 import { formatNumber, formatRupiah } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { uuidSchema } from "@/lib/schemas";
+import { markSaleSettledAction } from "../actions";
 import { salePaymentMethodLabel } from "../sales-payment-helpers";
 import { PrintSaleButton } from "../print-button";
 import { SalePaymentPanel } from "../sale-payment-panel";
@@ -224,6 +226,10 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
     detail.total_amount,
     detail.paid_amount,
   );
+  const canMarkSettled =
+    detail.order_status !== "Dibatalkan" &&
+    (detail.settlement_status === "Belum_cair" ||
+      detail.settlement_status === "Sebagian_cair");
 
   return (
     <>
@@ -251,6 +257,15 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
               label="Update Status"
               icon={<SlidersHorizontal className="size-4" />}
             />
+            {canMarkSettled ? (
+              <QuickActionButton
+                action={markSaleSettledAction}
+                hiddenFields={{ id: detail.id }}
+                label="Tandai Sudah Dicairkan"
+                pendingLabel="Mencairkan..."
+                icon={<BadgeCheck className="size-4" />}
+              />
+            ) : null}
             <PrintSaleButton />
           </>
         }

@@ -1,6 +1,7 @@
 "use client";
 
-import { Button } from "@/components/ui";
+import { ArrowLeft, RotateCcw } from "lucide-react";
+import { Button, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import Link from "next/link";
 
 type ErrorFallbackProps = {
@@ -72,11 +73,22 @@ export function ErrorFallback({
         ) : null}
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Button type="button" onClick={reset} variant="default">
-            Coba Lagi
+          <Button
+            type="button"
+            onClick={reset}
+            variant="default"
+            className={primaryButtonClass}
+          >
+            <RotateCcw className="size-4" />
+            <span>Coba Lagi</span>
           </Button>
-          <Button render={<Link href="/dashboard" />} variant="outline">
-            Kembali ke Dashboard
+          <Button
+            render={<Link href="/dashboard" />}
+            variant="outline"
+            className={secondaryButtonClass}
+          >
+            <ArrowLeft className="size-4" />
+            <span>Kembali ke Dashboard</span>
           </Button>
         </div>
       </div>

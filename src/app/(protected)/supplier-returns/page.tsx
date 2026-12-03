@@ -1,6 +1,7 @@
 import { SupplierReturnResolution } from "@prisma/client";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Filter, Plus } from "lucide-react";
+import { cn } from "cn";
 import {
   Button,
   DateRangeFields,
@@ -16,6 +17,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  primaryButtonClass,
+  secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { buildDateBounds } from "@/lib/date-range";

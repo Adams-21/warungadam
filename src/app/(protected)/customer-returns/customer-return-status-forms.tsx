@@ -1,10 +1,12 @@
 "use client";
 
+import { Check } from "lucide-react";
 import {
   ActionMessage,
   Input,
   Label,
   SubmitButton,
+  primaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { EMPTY_ACTION_STATE } from "@/lib/action-state";
@@ -74,7 +76,10 @@ export function CustomerReturnStatusForms({
             placeholder="Opsional"
           />
         </div>
-        <SubmitButton pending={claimPending}>Simpan Status Klaim</SubmitButton>
+        <SubmitButton pending={claimPending} className={primaryButtonClass}>
+          <Check className="size-4" />
+          <span>Simpan Status Klaim</span>
+        </SubmitButton>
       </form>
 
       <form action={fundAction} className="space-y-3 rounded-xl border border-border p-4">

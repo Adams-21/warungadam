@@ -1,11 +1,13 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Check } from "lucide-react";
 import {
   ActionMessage,
   Input,
   Label,
   SubmitButton,
+  primaryButtonClass,
 } from "@/components/ui";
 import { PaymentMethodSelector } from "@/components/shared/payment-method-selector";
 import { validatePaymentMethodValue } from "@/components/shared/payment-method-helpers";
@@ -79,8 +81,10 @@ export function SupplierPaymentForm({
       <SubmitButton
         pending={pending}
         disabled={Boolean(validatePaymentMethodValue(paymentMethod))}
+        className={primaryButtonClass}
       >
-        Simpan Pembayaran
+        <Check className="size-4" />
+        <span>Simpan Pembayaran</span>
       </SubmitButton>
     </form>
   );

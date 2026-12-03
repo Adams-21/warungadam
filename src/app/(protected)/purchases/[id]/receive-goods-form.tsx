@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Check } from "lucide-react";
 import {
   ActionMessage,
   Input,
@@ -13,6 +14,7 @@ import {
   TableHeader,
   TableRow,
   inputClass,
+  primaryButtonClass,
 } from "@/components/ui";
 import { EMPTY_ACTION_STATE } from "@/lib/action-state";
 import { formatNumber } from "@/lib/format";
@@ -96,7 +98,10 @@ export function ReceiveGoodsForm({
         />
       </div>
       <ActionMessage state={state} />
-      <SubmitButton pending={pending}>Simpan Penerimaan</SubmitButton>
+      <SubmitButton pending={pending} className={primaryButtonClass}>
+        <Check className="size-4" />
+        <span>Simpan Penerimaan</span>
+      </SubmitButton>
     </form>
   );
 }

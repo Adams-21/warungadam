@@ -6,12 +6,14 @@ import {
   Panel,
   StatCard,
   StatusBadge,
+  primaryButtonClass,
+  secondaryButtonClass,
 } from "@/components/ui";
 import { formatNumber, formatRupiah } from "@/lib/format";
 import { requireAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { DashboardChart } from "./dashboard-chart";
 import { DashboardFilter } from "./dashboard-filter";
 import {
@@ -366,14 +368,29 @@ export default async function DashboardPage({
         description="Pantau penjualan, HPP, laba, aset persediaan, stok menipis, dan tagihan supplier pada periode terpilih."
         actions={
           <>
-            <Button render={<Link href="/sales/new" />} variant="default">
-              + Penjualan Baru
+            <Button
+              render={<Link href="/sales/new" />}
+              variant="default"
+              className={primaryButtonClass}
+            >
+              <Plus className="size-4" />
+              <span>Penjualan Baru</span>
             </Button>
-            <Button render={<Link href="/purchases/new" />} variant="outline">
-              + Pembelian PO
+            <Button
+              render={<Link href="/purchases/new" />}
+              variant="outline"
+              className={secondaryButtonClass}
+            >
+              <Plus className="size-4" />
+              <span>Pembelian PO</span>
             </Button>
-            <Button render={<Link href="/expenses" />} variant="outline">
-              + Biaya Operasional
+            <Button
+              render={<Link href="/expenses" />}
+              variant="outline"
+              className={secondaryButtonClass}
+            >
+              <Plus className="size-4" />
+              <span>Biaya Operasional</span>
             </Button>
           </>
         }
@@ -421,8 +438,13 @@ export default async function DashboardPage({
           className="card-saas"
         >
           <div className="mb-4 flex justify-end">
-            <Button render={<Link href="/purchases/new" />} variant="outline">
-              Buat PO
+            <Button
+              render={<Link href="/purchases/new" />}
+              variant="outline"
+              className={secondaryButtonClass}
+            >
+              <Plus className="size-4" />
+              <span>Buat PO</span>
             </Button>
           </div>
 
@@ -563,8 +585,10 @@ export default async function DashboardPage({
                   <Button
                     render={<Link href="/sales/new" />}
                     variant="outline"
+                    className={secondaryButtonClass}
                   >
-                    + Penjualan Baru
+                    <Plus className="size-4" />
+                    <span>Penjualan Baru</span>
                   </Button>
               }
             />

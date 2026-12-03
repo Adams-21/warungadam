@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Filter, Plus } from "lucide-react";
 import {
   Badge,
   Button,
@@ -16,6 +16,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  primaryButtonClass,
+  secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { formatRupiah } from "@/lib/format";
@@ -96,9 +98,7 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
         title="Penjualan"
         description="Catat transaksi offline dan marketplace, pantau stok yang terpotong, serta lihat HPP dan laba kotor."
         actions={
-          <Button render={<Link href="/sales/new" />} variant="default">
-            Catat Penjualan
-          </Button>
+          <Button render={<Link href="/sales/new" />} variant="default" className={primaryButtonClass}><Plus className="size-4" /><span>Catat Penjualan</span></Button>
         }
       />
 
@@ -184,8 +184,14 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
             </div>
             <DateRangeFields from={dateFrom} to={dateTo} />
             <div className="flex items-end">
-              <Button type="submit" variant="outline" size="sm">
-                Filter
+              <Button
+                type="submit"
+                variant="outline"
+                size="sm"
+                className={secondaryButtonClass}
+              >
+                <Filter className="size-4" />
+                <span>Filter</span>
               </Button>
             </div>
           </form>

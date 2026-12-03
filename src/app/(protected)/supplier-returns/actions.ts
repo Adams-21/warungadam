@@ -17,6 +17,7 @@ import {
   isBlankSupplierReturnAmount,
   planSupplierReturnItems,
   resolveSupplierReturnAmount,
+  validateCompleteSupplierReturn,
   validateSupplierReturnAmount,
   validateSupplierReturnItems,
   type SupplierReturnItemInput,
@@ -330,6 +331,63 @@ export async function createSupplierReturnAction(
 
     revalidateSupplierReturnPaths();
     return { success: `Retur supplier ${created.return_number} berhasil dicatat.` };
+  } catch (error) {
+    return { error: getErrorMessage(error) };
+  }
+}
+
+const completeSupplierReturnSchema = z.object({
+  id: uuidSchema,
+});
+
+export async function completeSupplierReturnAction(
+  _prevState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    const parsed = completeSupplierReturnSchema.safeParse({
+      id: formData.get("id"),
+    });
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0]?.message ?? "Data tidak valid." };
+    }
+
+    const user = await requireAuth();
+
+    const completed = await prisma.$transaction(async (tx) => {
+      const current = await tx.supplierReturns.findUnique({
+        where: { id: parsed.data.id },
+        select: {
+          id: true,
+          return_number: true,
+          settlement_date: true,
+        },
+      });
+      if (!current) throw new ActionError("Data retur supplier tidak ditemukan.");
+
+      const error = validateCompleteSupplierReturn({
+        settlement_date: current.settlement_date,
+      });
+      if (error) throw new ActionError(error);
+
+      const updated = await tx.supplierReturns.updateMany({
+        where: { id: current.id, settlement_date: null },
+        data: { settlement_date: new Date() },
+      });
+      if (updated.count !== 1) {
+        throw new ActionError("Status retur supplier berubah. Silakan muat ulang dan coba lagi.");
+      }
+
+      await logActivity(tx, user.id, "SupplierReturns", current.id, "COMPLETE", {
+        return_number: current.return_number,
+      });
+
+      return { return_number: current.return_number };
+    });
+
+    revalidateSupplierReturnPaths();
+    revalidatePath(`/supplier-returns/${parsed.data.id}`);
+    return { success: `Retur supplier ${completed.return_number} ditandai selesai.` };
   } catch (error) {
     return { error: getErrorMessage(error) };
   }

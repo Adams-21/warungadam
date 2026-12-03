@@ -145,6 +145,15 @@ export function validateSupplierReturnAmount({
   return null;
 }
 
+export function validateCompleteSupplierReturn(input: {
+  settlement_date: Date | null;
+}): string | null {
+  if (input.settlement_date !== null) {
+    return "Retur supplier ini sudah diselesaikan.";
+  }
+  return null;
+}
+
 export function planSupplierReturnItems(
   items: SupplierReturnItemInput[],
 ): SupplierReturnPlanItem[] {

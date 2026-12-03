@@ -16,6 +16,7 @@ import { optionalTextSchema, priceSchema, uuidSchema } from "@/lib/schemas";
 import {
   resolvePurchaseStatus,
   resolveSupplierPaymentTotals,
+  validatePurchaseQuickPaidOff,
   validateReceivedQty,
   validateSupplierPayment,
 } from "../purchase-rules";
@@ -40,6 +41,10 @@ const supplierPaymentSchema = z.object({
   payment_date: z.date(),
   amount: priceSchema.refine((value) => value > BigInt(0), "Nominal harus lebih dari 0"),
   payment_method: paymentMethodSchema,
+});
+
+const markPurchasePaidOffSchema = z.object({
+  purchase_id: uuidSchema,
 });
 
 const voidSupplierPaymentSchema = z.object({
@@ -268,6 +273,107 @@ export async function receiveGoodsAction(
   }
 }
 
+async function createSupplierPaymentInTx(
+  tx: Prisma.TransactionClient,
+  params: {
+    purchaseId: string;
+    userId: string;
+    paymentDate: Date;
+    paymentMethod: string;
+    amount?: bigint;
+    actionName: "CREATE" | "MARK_PAID_OFF";
+  },
+) {
+  const purchase = await tx.purchases.findUnique({
+    where: { id: params.purchaseId },
+    select: {
+      status: true,
+      total_amount: true,
+      paid_amount: true,
+      remaining_amount: true,
+      payment_status: true,
+    },
+  });
+
+  if (!purchase) {
+    throw new ActionError("Pesanan pembelian tidak ditemukan.");
+  }
+  if (purchase.status === "Dibatalkan") {
+    throw new ActionError("Pesanan dibatalkan tidak dapat dibayar.");
+  }
+
+  const beforePayment = await tx.supplierPayments.aggregate({
+    where: { purchase_id: params.purchaseId, is_void: false },
+    _sum: { amount: true },
+  });
+  const beforeTotals = resolveSupplierPaymentTotals(
+    purchase.total_amount,
+    beforePayment._sum.amount,
+  );
+  const paymentAmount = params.amount ?? beforeTotals.remaining_amount;
+  const quickError =
+    params.amount === undefined
+      ? validatePurchaseQuickPaidOff({
+          status: purchase.status,
+          remaining_amount: beforeTotals.remaining_amount,
+        })
+      : validateSupplierPayment(beforeTotals, paymentAmount);
+  if (quickError) {
+    throw new ActionError(quickError);
+  }
+
+  const created = await tx.supplierPayments.create({
+    data: {
+      purchase_id: params.purchaseId,
+      payment_date: params.paymentDate,
+      amount: paymentAmount,
+      payment_method: params.paymentMethod,
+      created_by_id: params.userId,
+    },
+    select: { id: true },
+  });
+
+  const afterPayment = await tx.supplierPayments.aggregate({
+    where: { purchase_id: params.purchaseId, is_void: false },
+    _sum: { amount: true },
+  });
+  const afterTotals = resolveSupplierPaymentTotals(
+    purchase.total_amount,
+    afterPayment._sum.amount,
+  );
+
+  const updatedPurchase = await tx.purchases.updateMany({
+    where: {
+      id: params.purchaseId,
+      status: { not: "Dibatalkan" },
+      paid_amount: purchase.paid_amount,
+      remaining_amount: purchase.remaining_amount,
+      payment_status: purchase.payment_status,
+    },
+    data: afterTotals,
+  });
+  if (updatedPurchase.count !== 1) {
+    throw new ActionError(
+      "Data pembayaran berubah. Silakan muat ulang dan coba lagi.",
+    );
+  }
+
+  await logActivity(
+    tx,
+    params.userId,
+    "SupplierPayments",
+    created.id,
+    params.actionName,
+    {
+      purchase_id: params.purchaseId,
+      amount: paymentAmount.toString(),
+      payment_method: params.paymentMethod,
+    },
+  );
+
+  return created;
+}
+
 export async function recordSupplierPaymentAction(
   _prevState: ActionState,
   formData: FormData,
@@ -286,97 +392,52 @@ export async function recordSupplierPaymentAction(
 
     const user = await requireAuth();
 
-    const payment = await prisma.$transaction(async (tx) => {
-      const purchase = await tx.purchases.findUnique({
-        where: { id: parsed.data.purchase_id },
-        select: {
-          status: true,
-          total_amount: true,
-          paid_amount: true,
-          remaining_amount: true,
-          payment_status: true,
-        },
-      });
-
-      if (!purchase) {
-        throw new ActionError("Pesanan pembelian tidak ditemukan.");
-      }
-      if (purchase.status === "Dibatalkan") {
-        throw new ActionError("Pesanan dibatalkan tidak dapat dibayar.");
-      }
-
-      const beforePayment = await tx.supplierPayments.aggregate({
-        where: { purchase_id: parsed.data.purchase_id, is_void: false },
-        _sum: { amount: true },
-      });
-      const beforeTotals = resolveSupplierPaymentTotals(
-        purchase.total_amount,
-        beforePayment._sum.amount,
-      );
-      const paymentError = validateSupplierPayment(
-        beforeTotals,
-        parsed.data.amount,
-      );
-      if (paymentError) {
-        throw new ActionError(paymentError);
-      }
-
-      const created = await tx.supplierPayments.create({
-        data: {
-          purchase_id: parsed.data.purchase_id,
-          payment_date: parsed.data.payment_date,
-          amount: parsed.data.amount,
-          payment_method: parsed.data.payment_method,
-          created_by_id: user.id,
-        },
-        select: { id: true },
-      });
-
-      const afterPayment = await tx.supplierPayments.aggregate({
-        where: { purchase_id: parsed.data.purchase_id, is_void: false },
-        _sum: { amount: true },
-      });
-      const afterTotals = resolveSupplierPaymentTotals(
-        purchase.total_amount,
-        afterPayment._sum.amount,
-      );
-
-      const updatedPurchase = await tx.purchases.updateMany({
-        where: {
-          id: parsed.data.purchase_id,
-          status: { not: "Dibatalkan" },
-          paid_amount: purchase.paid_amount,
-          remaining_amount: purchase.remaining_amount,
-          payment_status: purchase.payment_status,
-        },
-        data: afterTotals,
-      });
-      if (updatedPurchase.count !== 1) {
-        throw new ActionError(
-          "Data pembayaran berubah. Silakan muat ulang dan coba lagi.",
-        );
-      }
-
-      await logActivity(
-        tx,
-        user.id,
-        "SupplierPayments",
-        created.id,
-        "CREATE",
-        {
-          purchase_id: parsed.data.purchase_id,
-          amount: parsed.data.amount.toString(),
-          payment_method: parsed.data.payment_method,
-        },
-      );
-
-      return created;
-    });
+    const payment = await prisma.$transaction((tx) =>
+      createSupplierPaymentInTx(tx, {
+        purchaseId: parsed.data.purchase_id,
+        userId: user.id,
+        paymentDate: parsed.data.payment_date,
+        paymentMethod: parsed.data.payment_method,
+        amount: parsed.data.amount,
+        actionName: "CREATE",
+      }),
+    );
 
     revalidatePurchasePaths(parsed.data.purchase_id);
     return {
       success: `Pembayaran ${payment.id.slice(0, 8)} berhasil dicatat.`,
     };
+  } catch (error) {
+    return { error: getErrorMessage(error) };
+  }
+}
+
+export async function markPurchasePaidOffAction(
+  _prevState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    const parsed = markPurchasePaidOffSchema.safeParse({
+      purchase_id: formData.get("purchase_id"),
+    });
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0]?.message ?? "Data tidak valid." };
+    }
+
+    const user = await requireAuth();
+
+    await prisma.$transaction((tx) =>
+      createSupplierPaymentInTx(tx, {
+        purchaseId: parsed.data.purchase_id,
+        userId: user.id,
+        paymentDate: new Date(),
+        paymentMethod: "Tunai",
+        actionName: "MARK_PAID_OFF",
+      }),
+    );
+
+    revalidatePurchasePaths(parsed.data.purchase_id);
+    return { success: "Pesanan pembelian ditandai lunas." };
   } catch (error) {
     return { error: getErrorMessage(error) };
   }

@@ -20,7 +20,9 @@ import { generateDocumentNumber } from "@/lib/sequence";
 import {
   calculateCustomerReturnRefund,
   planCustomerReturnRestorations,
+  resolveCompleteCustomerReturn,
   resolveRefundPaidDate,
+  validateCompleteCustomerReturn,
   validateCustomerReturnSaleItemVariants,
   type CustomerReturnAllocation,
 } from "./customer-return-rules";
@@ -545,6 +547,106 @@ export async function updateCustomerReturnFundStatusAction(
 
     revalidateCustomerReturnPaths();
     return { success: "Status dana retur diperbarui." };
+  } catch (error) {
+    return { error: getErrorMessage(error) };
+  }
+}
+
+const completeCustomerReturnSchema = z.object({
+  id: uuidSchema,
+});
+
+export async function completeCustomerReturnAction(
+  _prevState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    const parsed = completeCustomerReturnSchema.safeParse({
+      id: formData.get("id"),
+    });
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0]?.message ?? "Data tidak valid." };
+    }
+
+    const user = await requireAuth();
+
+    const completed = await prisma.$transaction(async (tx) => {
+      const current = await tx.customerReturns.findUnique({
+        where: { id: parsed.data.id },
+        select: {
+          id: true,
+          return_number: true,
+          claim_status: true,
+          fund_status: true,
+          refund_amount: true,
+          refund_paid_date: true,
+        },
+      });
+      if (!current) throw new ActionError("Data retur tidak ditemukan.");
+
+      const error = validateCompleteCustomerReturn(current);
+      if (error) throw new ActionError(error);
+
+      const resolved = resolveCompleteCustomerReturn({
+        ...current,
+        now: new Date(),
+      });
+
+      const updated = await tx.customerReturns.updateMany({
+        where: {
+          id: current.id,
+          claim_status: current.claim_status,
+          fund_status: current.fund_status,
+        },
+        data: resolved,
+      });
+      if (updated.count !== 1) {
+        throw new ActionError("Status retur berubah. Silakan muat ulang dan coba lagi.");
+      }
+
+      const historyRows: Array<{
+        customer_return_id: string;
+        status_group: ReturnStatusGroup;
+        old_status: string;
+        new_status: string;
+        notes: string;
+        created_by_id: string;
+      }> = [];
+
+      if (current.claim_status !== resolved.claim_status) {
+        historyRows.push({
+          customer_return_id: current.id,
+          status_group: ReturnStatusGroup.CLAIM,
+          old_status: current.claim_status,
+          new_status: resolved.claim_status,
+          notes: "Diselesaikan via pintasan cepat",
+          created_by_id: user.id,
+        });
+      }
+
+      historyRows.push({
+        customer_return_id: current.id,
+        status_group: ReturnStatusGroup.FUND,
+        old_status: current.fund_status,
+        new_status: resolved.fund_status,
+        notes: "Diselesaikan via pintasan cepat",
+        created_by_id: user.id,
+      });
+
+      await tx.customerReturnStatusHistories.createMany({ data: historyRows });
+
+      await logActivity(tx, user.id, "CustomerReturns", current.id, "COMPLETE", {
+        return_number: current.return_number,
+        claim_status: resolved.claim_status,
+        fund_status: resolved.fund_status,
+      });
+
+      return { return_number: current.return_number };
+    });
+
+    revalidateCustomerReturnPaths();
+    revalidatePath(`/customer-returns/${parsed.data.id}`);
+    return { success: `Retur ${completed.return_number} ditandai selesai.` };
   } catch (error) {
     return { error: getErrorMessage(error) };
   }

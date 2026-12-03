@@ -1,10 +1,12 @@
-import { ReturnCondition, ReturnFundStatus } from "@prisma/client";
+import { ReturnClaimStatus, ReturnCondition, ReturnFundStatus } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import {
   calculateCustomerReturnRefund,
   firstValue,
   planCustomerReturnRestorations,
+  resolveCompleteCustomerReturn,
   resolveRefundPaidDate,
+  validateCompleteCustomerReturn,
   validateCustomerReturnItems,
   validateCustomerReturnSaleItemVariants,
 } from "./customer-return-rules";
@@ -233,5 +235,62 @@ describe("Perhitungan Dana Retur Pelanggan", () => {
     );
 
     expect(refund).toBe(BigInt(38000));
+  });
+});
+
+describe("Pintasan Selesaikan Retur Pelanggan", () => {
+  const now = new Date("2026-04-01T10:00:00.000Z");
+
+  it("menyelesaikan retur berdana sebagai Dana_dikembalikan dan mengisi tanggal", () => {
+    const result = resolveCompleteCustomerReturn({
+      claim_status: ReturnClaimStatus.Dalam_proses,
+      fund_status: ReturnFundStatus.Belum_diproses,
+      refund_amount: BigInt(25000),
+      refund_paid_date: null,
+      now,
+    });
+
+    expect(result).toEqual({
+      claim_status: ReturnClaimStatus.Disetujui,
+      fund_status: ReturnFundStatus.Dana_dikembalikan,
+      refund_paid_date: now,
+    });
+  });
+
+  it("menyelesaikan retur tanpa nominal refund sebagai Dana_tetap_hak_penjual", () => {
+    const result = resolveCompleteCustomerReturn({
+      claim_status: ReturnClaimStatus.Disetujui,
+      fund_status: ReturnFundStatus.Belum_diproses,
+      refund_amount: BigInt(0),
+      refund_paid_date: null,
+      now,
+    });
+
+    expect(result).toEqual({
+      claim_status: ReturnClaimStatus.Disetujui,
+      fund_status: ReturnFundStatus.Dana_tetap_hak_penjual,
+      refund_paid_date: null,
+    });
+  });
+
+  it("menolak retur yang ditolak atau sudah selesai diproses", () => {
+    expect(
+      validateCompleteCustomerReturn({
+        claim_status: ReturnClaimStatus.Ditolak,
+        fund_status: ReturnFundStatus.Belum_diproses,
+      }),
+    ).toContain("ditolak");
+    expect(
+      validateCompleteCustomerReturn({
+        claim_status: ReturnClaimStatus.Disetujui,
+        fund_status: ReturnFundStatus.Dana_dikembalikan,
+      }),
+    ).toContain("sudah selesai");
+    expect(
+      validateCompleteCustomerReturn({
+        claim_status: ReturnClaimStatus.Disetujui,
+        fund_status: ReturnFundStatus.Dana_tetap_hak_penjual,
+      }),
+    ).toContain("sudah selesai");
   });
 });

@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { Filter } from "lucide-react";
 import {
   Button,
   Card,
@@ -16,6 +17,7 @@ import {
   TableHeader,
   TableRow,
   primaryButtonClass,
+  secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { requireAuth } from "@/lib/auth";
@@ -359,8 +361,14 @@ export default async function ExpensesPage({
                   />
                   Tampilkan void
                 </Label>
-                <Button type="submit" variant="outline" size="sm">
-                  Filter
+                <Button
+                  type="submit"
+                  variant="outline"
+                  size="sm"
+                  className={secondaryButtonClass}
+                >
+                  <Filter className="size-4" />
+                  <span>Filter</span>
                 </Button>
               </div>
             </form>

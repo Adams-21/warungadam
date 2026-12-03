@@ -1,7 +1,12 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ActionMessage, SubmitButton } from "@/components/ui";
+import { BadgeCheck, CheckCircle2 } from "lucide-react";
+import {
+  ActionMessage,
+  SubmitButton,
+  quickActionButtonClass,
+} from "@/components/ui";
 import { PaymentMethodSelector } from "@/components/shared/payment-method-selector";
 import {
   formatPaymentMethod,
@@ -71,8 +76,15 @@ export function SalePaymentPanel({
             defaultValue={selectedMethod}
             onValueChange={setSelectedMethod}
           />
-          <SubmitButton pending={paidPending} disabled={Boolean(methodError)} size="sm">
-            Tandai Sudah Dibayar (Lunas)
+          <SubmitButton
+            pending={paidPending}
+            disabled={Boolean(methodError)}
+            variant="outline"
+            size="sm"
+            className={quickActionButtonClass}
+          >
+            <CheckCircle2 className="size-4" />
+            <span>Tandai Sudah Dibayar (Lunas)</span>
           </SubmitButton>
           <ActionMessage state={paidState} />
         </form>
@@ -81,8 +93,14 @@ export function SalePaymentPanel({
       {canMarkSettled ? (
         <form action={settledAction} className="space-y-2">
           <input type="hidden" name="id" value={saleId} />
-          <SubmitButton pending={settledPending} size="sm">
-            Tandai Sudah Dicairkan
+          <SubmitButton
+            pending={settledPending}
+            variant="outline"
+            size="sm"
+            className={quickActionButtonClass}
+          >
+            <BadgeCheck className="size-4" />
+            <span>Tandai Sudah Dicairkan</span>
           </SubmitButton>
           <ActionMessage state={settledState} />
         </form>

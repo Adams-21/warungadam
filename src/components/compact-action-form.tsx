@@ -25,16 +25,18 @@ export function CompactActionForm({
   submitLabel,
   children,
   className,
-  buttonClassName = secondaryButtonClass,
+  buttonClassName,
   pendingLabel = "Memproses...",
-  variant,
-  size,
+  variant = "outline",
+  size = "sm",
   disabled,
 }: CompactActionFormProps) {
   const [state, formAction, pending] = useActionState(
     (_prevState: ActionState, formData: FormData) => action(formData),
     EMPTY_ACTION_STATE,
   );
+  const resolvedButtonClassName =
+    buttonClassName ?? (variant === "outline" ? secondaryButtonClass : undefined);
 
   return (
     <div className="space-y-1">
@@ -44,7 +46,7 @@ export function CompactActionForm({
           type="submit"
           variant={variant}
           size={size}
-          className={buttonClassName}
+          className={resolvedButtonClassName}
           disabled={disabled || pending}
         >
           {pending ? pendingLabel : submitLabel}

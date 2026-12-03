@@ -28,12 +28,17 @@ export const inputClass =
 
 export const primaryButtonClass = cn(
   buttonVariants({ variant: "default" }),
-  "h-10 px-5 shadow-xs",
+  "h-10 rounded-full bg-[#1d63dc] px-5 text-white shadow-xs hover:bg-[#1956c2]",
+);
+
+export const quickActionButtonClass = cn(
+  buttonVariants({ variant: "outline", size: "sm" }),
+  "h-9 rounded-full border-[#1d63dc]/35 bg-[#eff6ff] px-3.5 font-medium text-[#1d63dc] shadow-xs hover:border-[#1d63dc]/60 hover:bg-[#dbeafe] hover:text-[#1956c2]",
 );
 
 export const secondaryButtonClass = cn(
-  buttonVariants({ variant: "outline" }),
-  "h-9 px-3 shadow-xs",
+  buttonVariants({ variant: "outline", size: "sm" }),
+  "h-9 rounded-full border-slate-200/90 bg-white/90 px-3.5 text-slate-700 shadow-xs hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900",
 );
 
 export { resolveStatusTone } from "./status-tones";

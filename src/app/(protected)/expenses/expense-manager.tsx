@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Pencil, Plus } from "lucide-react";
 import {
   ActionMessage,
   Button,
@@ -12,6 +13,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  primaryButtonClass,
   secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
@@ -45,7 +47,7 @@ function ModalFrame({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <Button
+      <button
         type="button"
         aria-label="Tutup"
         onClick={onClose}
@@ -59,7 +61,13 @@ function ModalFrame({
               <p className="mt-1 text-sm text-muted-foreground">{description}</p>
             ) : null}
           </div>
-          <Button type="button" variant="outline" size="sm" onClick={onClose}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className={secondaryButtonClass}
+            onClick={onClose}
+          >
             Tutup
           </Button>
         </div>
@@ -89,8 +97,14 @@ export function ExpenseFormModal({
 
   return (
     <>
-      <Button type="button" className={className} onClick={() => setOpen(true)}>
-        {label ?? (isCorrection ? "Koreksi" : "Tambah Pengeluaran")}
+      <Button
+        type="button"
+        variant={isCorrection ? "outline" : "default"}
+        className={className}
+        onClick={() => setOpen(true)}
+      >
+        {isCorrection ? <Pencil className="size-4" /> : <Plus className="size-4" />}
+        <span>{label ?? (isCorrection ? "Koreksi" : "Tambah Pengeluaran")}</span>
       </Button>
 
       <ModalFrame
@@ -191,13 +205,19 @@ export function ExpenseFormModal({
 
           <ActionMessage state={state} />
           <div className="flex items-center gap-3">
-            <SubmitButton pending={pending} variant="default">
-              {isCorrection ? "Simpan Koreksi" : "Simpan Pengeluaran"}
+            <SubmitButton
+              pending={pending}
+              variant="default"
+              className={primaryButtonClass}
+            >
+              <Check className="size-4" />
+              <span>{isCorrection ? "Simpan Koreksi" : "Simpan Pengeluaran"}</span>
             </SubmitButton>
             <Button
               type="button"
               variant="outline"
               size="sm"
+              className={secondaryButtonClass}
               onClick={() => setOpen(false)}
             >
               Batal
@@ -260,6 +280,7 @@ export function VoidExpenseModal({ expense }: { expense: ExpenseView }) {
               type="button"
               variant="outline"
               size="sm"
+              className={secondaryButtonClass}
               onClick={() => setOpen(false)}
             >
               Tutup
@@ -306,7 +327,10 @@ function RenameCategoryModal({
           />
         </div>
         <ActionMessage state={state} />
-        <SubmitButton pending={pending}>Simpan Perubahan</SubmitButton>
+        <SubmitButton pending={pending} className={primaryButtonClass}>
+          <Check className="size-4" />
+          <span>Simpan Perubahan</span>
+        </SubmitButton>
       </form>
     </ModalFrame>
   );
@@ -340,7 +364,10 @@ export function ExpenseCategoryManager({
           />
         </div>
         <ActionMessage state={state} />
-        <SubmitButton pending={pending}>Tambah Kategori</SubmitButton>
+        <SubmitButton pending={pending} className={primaryButtonClass}>
+          <Plus className="size-4" />
+          <span>Tambah Kategori</span>
+        </SubmitButton>
       </form>
 
       <Table>
@@ -376,9 +403,11 @@ export function ExpenseCategoryManager({
                   type="button"
                   variant="outline"
                   size="sm"
+                  className={secondaryButtonClass}
                   onClick={() => setRenaming(category)}
                 >
-                  Ubah
+                  <Pencil className="size-4" />
+                  <span>Ubah</span>
                 </Button>
               </TableCell>
             </TableRow>

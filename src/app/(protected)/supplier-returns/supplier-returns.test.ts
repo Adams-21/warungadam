@@ -6,6 +6,7 @@ import {
   isBlankSupplierReturnAmount,
   planSupplierReturnItems,
   resolveSupplierReturnAmount,
+  validateCompleteSupplierReturn,
   validateSupplierReturnAmount,
   validateSupplierReturnItems,
   type SupplierReturnItemInput,
@@ -179,5 +180,16 @@ describe("Nominal Retur Supplier dari Form", () => {
     expect(firstValue("RET-1")).toBe("RET-1");
     expect(firstValue(["RET-1", "RET-2"])).toBe("RET-1");
     expect(firstValue([])).toBeUndefined();
+  });
+
+  it("memvalidasi pintasan Selesaikan Retur supplier", () => {
+    expect(
+      validateCompleteSupplierReturn({ settlement_date: null }),
+    ).toBeNull();
+    expect(
+      validateCompleteSupplierReturn({
+        settlement_date: new Date("2026-04-01T00:00:00.000Z"),
+      }),
+    ).toContain("sudah diselesaikan");
   });
 });

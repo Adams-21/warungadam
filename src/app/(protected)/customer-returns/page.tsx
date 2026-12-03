@@ -3,7 +3,8 @@ import {
   ReturnFundStatus,
 } from "@prisma/client";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Filter, Plus } from "lucide-react";
+import { cn } from "cn";
 import {
   Button,
   DateRangeFields,
@@ -19,6 +20,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  primaryButtonClass,
+  secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { buildDateBounds } from "@/lib/date-range";
@@ -110,8 +113,10 @@ export default async function CustomerReturnsPage({
           <Button
             render={<Link href="/customer-returns/new" />}
             variant="default"
+            className={primaryButtonClass}
           >
-            Catat Retur Baru
+            <Plus className="size-4" />
+            <span>Catat Retur Baru</span>
           </Button>
         }
       />

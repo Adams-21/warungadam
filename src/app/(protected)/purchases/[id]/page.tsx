@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CreditCard, History, PackageCheck, Plus } from "lucide-react";
+import { CheckCircle2, CreditCard, History, PackageCheck, Plus } from "lucide-react";
 import {
   Button,
   EmptyState,
@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui";
+import { QuickActionButton } from "@/components/quick-action-button";
 import { ScrollToSectionButton } from "@/components/scroll-to-section-button";
 import {
   StickyActionHeader,
@@ -36,6 +37,7 @@ import {
   SupplierPaymentForm,
   VoidSupplierPaymentForm,
 } from "./supplier-payment-form";
+import { markPurchasePaidOffAction } from "./actions";
 
 export const instant = false;
 
@@ -177,6 +179,13 @@ export default async function PurchaseDetailPage({
                   label="Terima Barang"
                   icon={<PackageCheck className="size-4" />}
                 />
+                <QuickActionButton
+                  action={markPurchasePaidOffAction}
+                  hiddenFields={{ purchase_id: purchase.id }}
+                  label="Tandai Lunas"
+                  pendingLabel="Melunasi..."
+                  icon={<CheckCircle2 className="size-4" />}
+                />
                 <ScrollToSectionButton
                   targetId="supplier-payment-section"
                   label="Catat Pembayaran"
@@ -204,6 +213,13 @@ export default async function PurchaseDetailPage({
                   targetId="purchase-history-section"
                   label="Riwayat"
                   icon={<History className="size-4" />}
+                />
+                <QuickActionButton
+                  action={markPurchasePaidOffAction}
+                  hiddenFields={{ purchase_id: purchase.id }}
+                  label="Tandai Lunas"
+                  pendingLabel="Melunasi..."
+                  icon={<CheckCircle2 className="size-4" />}
                 />
                 <ScrollToSectionButton
                   targetId="supplier-payment-section"

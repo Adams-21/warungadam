@@ -1,7 +1,7 @@
 import { ReturnClaimStatus, ReturnFundStatus } from "@prisma/client";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Plus, SlidersHorizontal } from "lucide-react";
+import { CheckCircle2, Plus, SlidersHorizontal } from "lucide-react";
 import {
   Button,
   EmptyState,
@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui";
+import { QuickActionButton } from "@/components/quick-action-button";
 import { ScrollToSectionButton } from "@/components/scroll-to-section-button";
 import {
   StickyActionHeader,
@@ -23,6 +24,8 @@ import { toDateInputValue } from "@/lib/date-range";
 import { formatNumber, formatRupiah } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { uuidSchema } from "@/lib/schemas";
+import { completeCustomerReturnAction } from "../actions";
+import { validateCompleteCustomerReturn } from "../customer-return-rules";
 import { CustomerReturnStatusForms } from "../customer-return-status-forms";
 import type {
   CustomerReturnDetailItemView,
@@ -135,6 +138,12 @@ export default async function CustomerReturnDetailPage({
     status_histories: histories,
   };
 
+  const canComplete =
+    validateCompleteCustomerReturn({
+      claim_status: row.claim_status,
+      fund_status: row.fund_status,
+    }) === null;
+
   return (
     <>
       <StickyActionHeader
@@ -154,6 +163,15 @@ export default async function CustomerReturnDetailPage({
               label="Update Status"
               icon={<SlidersHorizontal className="size-4" />}
             />
+            {canComplete ? (
+              <QuickActionButton
+                action={completeCustomerReturnAction}
+                hiddenFields={{ id: detail.id }}
+                label="Selesaikan Retur"
+                pendingLabel="Menyelesaikan..."
+                icon={<CheckCircle2 className="size-4" />}
+              />
+            ) : null}
             <Button
               render={<Link href="/customer-returns/new" />}
               variant="default"

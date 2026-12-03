@@ -1,4 +1,9 @@
-import { Prisma, ReturnCondition, ReturnFundStatus } from "@prisma/client";
+import {
+  Prisma,
+  ReturnClaimStatus,
+  ReturnCondition,
+  ReturnFundStatus,
+} from "@prisma/client";
 import {
   roundToBigInt,
   toMoney,
@@ -55,6 +60,46 @@ export function validateCustomerReturnSaleItemVariants(
     }
   }
   return null;
+}
+
+export function validateCompleteCustomerReturn(input: {
+  claim_status: ReturnClaimStatus;
+  fund_status: ReturnFundStatus;
+}): string | null {
+  if (input.claim_status === ReturnClaimStatus.Ditolak) {
+    return "Retur yang ditolak tidak dapat diselesaikan.";
+  }
+  if (
+    input.fund_status === ReturnFundStatus.Dana_dikembalikan ||
+    input.fund_status === ReturnFundStatus.Dana_tetap_hak_penjual
+  ) {
+    return "Retur pelanggan ini sudah selesai diproses.";
+  }
+  return null;
+}
+
+export function resolveCompleteCustomerReturn(input: {
+  claim_status: ReturnClaimStatus;
+  fund_status: ReturnFundStatus;
+  refund_amount: bigint;
+  refund_paid_date: Date | null;
+  now: Date;
+}): {
+  claim_status: ReturnClaimStatus;
+  fund_status: ReturnFundStatus;
+  refund_paid_date: Date | null;
+} {
+  const error = validateCompleteCustomerReturn(input);
+  if (error) throw new Error(error);
+
+  const hasRefund = input.refund_amount > BigInt(0);
+  return {
+    claim_status: ReturnClaimStatus.Disetujui,
+    fund_status: hasRefund
+      ? ReturnFundStatus.Dana_dikembalikan
+      : ReturnFundStatus.Dana_tetap_hak_penjual,
+    refund_paid_date: hasRefund ? (input.refund_paid_date ?? input.now) : null,
+  };
 }
 
 export function resolveRefundPaidDate({

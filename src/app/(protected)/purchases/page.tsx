@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Filter, PackagePlus, Plus } from "lucide-react";
 import {
   Button,
   DateRangeFields,
@@ -14,6 +14,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  primaryButtonClass,
+  secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { formatRupiah } from "@/lib/format";
@@ -96,14 +98,21 @@ export default async function PurchasesPage({
         description="Kelola pesanan pembelian produk, penerimaan barang, dan pembayaran supplier."
         actions={
           <>
-            <Button render={<Link href="/purchases/new" />} variant="default">
-              Buat Pesanan Pembelian
+            <Button
+              render={<Link href="/purchases/new" />}
+              variant="default"
+              className={primaryButtonClass}
+            >
+              <Plus className="size-4" />
+              <span>Buat Pesanan Pembelian</span>
             </Button>
             <Button
               render={<Link href="/purchases/packaging" />}
               variant="outline"
+              className={secondaryButtonClass}
             >
-              Catat Pembelian Kemasan
+              <PackagePlus className="size-4" />
+              <span>Catat Pembelian Kemasan</span>
             </Button>
           </>
         }
@@ -168,8 +177,14 @@ export default async function PurchasesPage({
           </div>
           <DateRangeFields from={dateFrom} to={dateTo} />
           <div className="flex items-end">
-            <Button type="submit" variant="outline" size="sm">
-              Terapkan Filter
+            <Button
+              type="submit"
+              variant="outline"
+              size="sm"
+              className={secondaryButtonClass}
+            >
+              <Filter className="size-4" />
+              <span>Terapkan Filter</span>
             </Button>
           </div>
         </form>

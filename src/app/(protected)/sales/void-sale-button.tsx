@@ -7,6 +7,7 @@ import {
   Input,
   Label,
   SubmitButton,
+  secondaryButtonClass,
 } from "@/components/ui";
 import { EMPTY_ACTION_STATE } from "@/lib/action-state";
 import { voidSaleAction } from "./actions";
@@ -65,6 +66,7 @@ export function VoidSaleButton({
           type="button"
           variant="outline"
           size="sm"
+          className={secondaryButtonClass}
           onClick={() => setOpen(false)}
         >
           Urungkan

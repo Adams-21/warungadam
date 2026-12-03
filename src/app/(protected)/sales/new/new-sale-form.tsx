@@ -13,6 +13,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "cn";
 import {
   ActionMessage,
   Badge,
@@ -20,6 +21,8 @@ import {
   Input,
   Label,
   Panel,
+  primaryButtonClass,
+  secondaryButtonClass,
 } from "@/components/ui";
 import { ScrollToSectionButton } from "@/components/scroll-to-section-button";
 import {
@@ -834,9 +837,10 @@ export function NewSaleForm({
                     variant="outline"
                     onClick={addExtraRow}
                     disabled={materials.length === 0}
-                    className="mt-2 h-10 w-full"
+                    className={cn(secondaryButtonClass, "mt-2 h-10 w-full")}
                   >
-                    Tambah Material Kemasan
+                    <PlusIcon className="size-4" />
+                    <span>Tambah Material Kemasan</span>
                   </Button>
                 </div>
               </div>
@@ -859,8 +863,12 @@ export function NewSaleForm({
             <Button
               type="submit"
               disabled={submitDisabled}
-              className="mt-4 h-12 w-full text-base font-semibold"
+              className={cn(
+                primaryButtonClass,
+                "mt-4 h-12 w-full text-base font-semibold",
+              )}
             >
+              <Check className="size-4" />
               {pending ? (
                 "Menyimpan..."
               ) : navigating ? (

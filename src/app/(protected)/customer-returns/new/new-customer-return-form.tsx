@@ -7,12 +7,14 @@ import {
   Label,
   SubmitButton,
   inputClass,
+  primaryButtonClass,
+  secondaryButtonClass,
 } from "@/components/ui";
 import { SelectField } from "@/components/select-field";
 import { EMPTY_ACTION_STATE } from "@/lib/action-state";
 import { formatNumber, formatRupiah } from "@/lib/format";
 import { useActionState, useState } from "react";
-import { Trash2Icon } from "lucide-react";
+import { Check, Plus, Trash2Icon } from "lucide-react";
 import { createCustomerReturnAction } from "../actions";
 import type { CustomerReturnSaleView, CustomerReturnVariantView } from "../types";
 
@@ -153,9 +155,11 @@ export function NewCustomerReturnForm({
             type="button"
             variant="outline"
             size="sm"
+            className={secondaryButtonClass}
             onClick={addBlankRow}
           >
-            Tambah Barang
+            <Plus className="size-4" />
+            <span>Tambah Barang</span>
           </Button>
         </div>
 
